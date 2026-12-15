@@ -45,7 +45,7 @@
       "primal_obj": 67.25625,
       "dual_bound": 67.25625,
       "gap": 0.0,
-      "solve_time_s": 0.0056,
+      "solve_time_s": 0.00561,
       "w_max_s": 25.0,
       "max_w_cap": null,
       "assignments": {
@@ -244,7 +244,7 @@
       "primal_obj": 172.5625,
       "dual_bound": 172.5625,
       "gap": 0.0,
-      "solve_time_s": 0.00405,
+      "solve_time_s": 0.00401,
       "w_max_s": 54.025,
       "max_w_cap": null,
       "assignments": {
@@ -348,7 +348,7 @@
       "primal_obj": 24.02125,
       "dual_bound": 24.02125,
       "gap": 0.0,
-      "solve_time_s": 0.00236,
+      "solve_time_s": 0.00237,
       "w_max_s": 9.7,
       "max_w_cap": null,
       "assignments": {
@@ -457,7 +457,7 @@
       "primal_obj": 53.26875,
       "dual_bound": 53.26875,
       "gap": 0.0,
-      "solve_time_s": 0.00243,
+      "solve_time_s": 0.00252,
       "w_max_s": 24.025,
       "max_w_cap": null,
       "assignments": {
@@ -565,7 +565,7 @@
       "primal_obj": 48.49,
       "dual_bound": 48.49,
       "gap": 0.0,
-      "solve_time_s": 0.00241,
+      "solve_time_s": 0.00208,
       "w_max_s": 22.825,
       "max_w_cap": 30.0,
       "assignments": {

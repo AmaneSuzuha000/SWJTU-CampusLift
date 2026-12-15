@@ -5,6 +5,24 @@
   - 约束：每梯选 1 条方案；每呼叫要么被恰好 1 梯覆盖要么记入 u_h；W_max 线性化上界
   - 多目标：alpha * sum(w_h * wait_h) + beta * W_max + gamma * sum(travel) + M_un * sum(u_h)
 
+精确性范围（诚实披露）
+======================
+1. **精确的含义是“给定方案集 R_e 上的集合划分 MILP 精确求解”**：
+   - ``build_feasible_routes`` 枚举每部轿厢的外呼子集（最多 ``max_calls_per_car`` 个），
+     每个子集由 ``_evaluate_car_subset`` 生成一条确定性的方向性扫掠 FSM 路线，
+     **不枚举同一子集的所有可能服务顺序排列**；
+   - ``solve_brute_force`` 不调用 SCIP，独立枚举每个外呼的归属，再调用同一个
+     ``_evaluate_car_subset`` 与同一目标式；因此 6/6 逐位一致验证的是 **MILP 建模 /
+     线性化 / 约束与枚举搜索的一致性**，而不是独立验证 ``_evaluate_car_subset`` 的物理语义；
+   - 物理语义由方向性扫掠探针、内选承诺探针以及 Python DES <-> Plant Simulation 13
+     确定性/随机交叉验证共同约束。
+2. **代理目的层与等待代理**：``_evaluate_car_subset`` 在外呼级信息模型下使用代理目的层
+   （下行 -> 1F，上行 -> min(N_f, f+4)）与均摊下客规则。代理会影响 ``travel_cost_s``、
+   方向锁，也会通过下客/驻留/容量释放影响后续外呼的 ``wait_by_call``；具体差异量化见
+   ``src/optimization/proxy_audit.py`` -> ``results/optimization/proxy_wait_audit.json``。
+   因此 MIP 的 wait 是路线级代理等待，不是逐乘客 DES 精确轨迹；在线滚动重规划与
+   PS13 原生离散事件执行共同弥合模型—执行差异。
+
 数值精度说明
 =======================
 1. **方向性扫掠物理对齐 ``simulator.next_stop_for_car``**：
@@ -426,10 +444,12 @@ def solve_brute_force(
     max_w_cap: float | None = None,
     call_weights: dict[CallKey, float] | None = None,
 ) -> dict[str, Any]:
-    """独立穷举搜索参考求解器（完全独立于 SCIP，用于验证 0.0000 最优性）。
+    """独立穷举搜索参考求解器（完全独立于 SCIP，用于验证集合划分 MILP 的 0.0000 目标一致）。
 
-    与 ``solve_mip_exact`` 共享同一 ``_evaluate_car_subset`` 物理模型与同一目标函数，
-    并同样支持 ε-约束 ``max_w_cap``（非 ``None`` 时强制全覆盖，不可行返回
+    与 ``solve_mip_exact`` 共享同一 ``_evaluate_car_subset`` 方案物理模型与同一目标函数，
+    枚举每个外呼归属到某梯或 unserved（不调用任何 LP/MIP 库）。因此它验证的是 MILP
+    建模/线性化相对于归属枚举的正确性；方案物理语义由独立探针与双仿真器交叉验证约束。
+    同样支持 ε-约束 ``max_w_cap``（非 ``None`` 时强制全覆盖，不可行返回
     ``primal_obj=None`` / ``status="infeasible"``）。
     """
     cfg = cfg or ElevatorConfig()

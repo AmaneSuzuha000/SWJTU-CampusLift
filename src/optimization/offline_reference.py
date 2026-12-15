@@ -1,26 +1,32 @@
-"""IDEAL OFFLINE OMNISCIENT REFERENCE ONLY — 小规模 2 梯“全知”离线最优参考界。
+"""IDEAL OFFLINE OMNISCIENT REFERENCE ONLY — 小规模 2 梯“全知”离线参考。
 
 .. warning::
    **IDEAL OFFLINE OMNISCIENT REFERENCE ONLY — non-causal（预先知道全部未来到达时刻与
    目的层）；NOT a fair online baseline。**
 
-   本模块求解的是 **不可实现的理想下界**：它同时拥有
+   本模块求解的是 **不可实现的理想全知参考**：它同时拥有
    1) 全部未来乘客到达时刻与目的地、2) 任意的轿厢—乘客分配决策、3) 任意接客顺序决策。
    任何在线策略（只能看到 I0/I1/I2 有限感知，且必须因果地逐个事件决策）都不可能达到该值。
    因此本模块的输出**只能**用于量化 **Value of Information (VoI) / Optimality Gap**：
-   ``VoI = 在线策略平均等待 − 理想离线下界``，而不是用于证明在线策略优劣。
+   ``VoI = 在线策略平均等待 − 理想离线参考``，而不是用于证明在线策略优劣。
 
-求解方式（穷举精确，无启发式）
-------------------------------
+   精确性边界（诚实披露）：穷举覆盖全部 $2^n$ 个两梯分配与每部轿厢的全部 $|S|!$ 个接客
+   顺序排列；在给定接客顺序后，乘客级事件推进采用固定规则（满载时先送最近的内选目的层；
+   前往下一接客层途中顺路先下最近的内选乘客）。因此它是“全知分配+顺序搜索下的参考策略”，
+   **不是**对所有物理可行运行图（例如任意内选送达穿插策略）的严格数学下界认证。
+   文档中的 ``naive_release_lower_bound`` 才是可解析证明的（宽松）下界；
+   ``offline_ideal`` 与在线策略的比较只作为经验性参考（6 个小实例上实测均不劣于在线）。
+
+求解方式（穷举分配 × 穷举顺序，无启发式剪枝）
+----------------------------------------------
 对 2 部 ``middle`` 核心筒轿厢、``n`` 个乘客的小规模实例：
 
 1. 对每一部轿厢与每一个乘客子集 ``S``，穷举 ``S`` 的全部接客顺序排列（``|S|!``），
-   用与 ``elevator_sim`` 完全一致的 ``travel_time_s`` / ``dwell_time_s`` 物理逐事件推进，
-   得到该子集的 **精确最小合计等待** ``best_car(S)``；
-2. 由于两梯之间除“每乘客恰好被分配一次”外无耦合（小规模实例 ``n < capacity``），
-   联合最优 = ``min_S [best_car(S) + best_car(全集的补集)]`` —— 这是对
-   ``2^n`` 个分配的 **穷举**，且每个分配内部顺序也是 **穷举**，故为真正的最小值
-   （无任何贪心/启发式松弛）。
+   用与 ``elevator_sim`` 一致的 ``travel_time_s`` / ``dwell_time_s`` 物理逐事件推进，
+   得到该子集在此规则下的最小合计等待 ``best_car(S)``；
+2. 两梯之间除“每乘客恰好被分配一次”外无耦合（小规模实例 ``n < capacity``），
+   联合搜索 = ``min_S [best_car(S) + best_car(全集的补集)]`` —— 对 ``2^n`` 个分配的
+   **穷举**，且每个分配内部顺序也是 **穷举**，故是在该固定运行规则下的最小值。
 3. 乘客被接走前必须先到达电梯厅（``arrival_s`` 为释放时间），轿厢可提前到位等待，
    因此不会出现“未来乘客被提前接走”的非法加速。
 
@@ -28,7 +34,7 @@
 ----------
 ``n <= 8`` 时总评估次数为 ``Σ_k C(n,k)·k! ≈ e·n!``（n=8 时约 1.1e5 次事件推进），
 在数秒内完成并可声明 ``exhaustive = True``。更大的 ``n`` 会显式抛错而不是静默给出
-非最优的“伪下界”。
+非最优的“伪参考”。
 
 输出：``results/optimization/offline_reference.json``
 （由 ``python -m src.optimization.offline_reference`` 生成）。
@@ -168,17 +174,18 @@ def _best_car_plan(
 
 
 # ---------------------------------------------------------------------------
-# 全知离线精确最优（2 梯小规模）
+# 全知离线参考搜索（2 梯小规模；固定乘客级运行规则）
 # ---------------------------------------------------------------------------
 def solve_offline_exact_small(
     trips: list[dict[str, Any]],
     cfg: ElevatorConfig | None = None,
     start_floors: tuple[int, int] = (1, 1),
 ) -> dict[str, Any]:
-    """求解 2 梯小规模“全知”离线最小合计等待（穷举分配 × 穷举顺序）。
+    """求解 2 梯小规模“全知”离线参考（穷举分配 × 穷举接客顺序，固定运行规则）。
 
     .. warning::
        **IDEAL OFFLINE OMNISCIENT REFERENCE ONLY — non-causal; NOT a fair online baseline.**
+       结果对应固定乘客级运行规则下的全知搜索，不是经证明的严格数学下界。
 
     Returns
     -------
@@ -192,8 +199,8 @@ def solve_offline_exact_small(
     if n > MAX_EXHAUSTIVE_TRIPS:
         raise ValueError(
             f"IDEAL OFFLINE OMNISCIENT REFERENCE ONLY supports n <= {MAX_EXHAUSTIVE_TRIPS} "
-            f"(got n={n}); larger instances cannot be enumerated exactly and therefore must "
-            "not be reported as an optimal bound."
+            f"(got n={n}); larger instances cannot be enumerated exhaustively and therefore must "
+            "not be reported as an exact reference."
         )
     t0 = time.perf_counter()
     norm = [
@@ -428,9 +435,16 @@ def run_reference(
     payload = {
         "benchmark_label": OMNISCIENT_LABEL,
         "warning": (
-            "non-causal ideal bound with full future knowledge; NOT a fair online baseline. "
-            "Use only to quantify Value of Information / optimality gap."
+            "non-causal ideal omniscient reference with full future knowledge; NOT a fair online "
+            "baseline and not a certified lower bound over every physically admissible drop policy. "
+            "Use only to quantify Value of Information / empirical optimality gap."
         ),
+        "interpretation": {
+            "certified_mathematical_lower_bound": False,
+            "provable_loose_lower_bound": "naive_release_lower_bound_mean_wait_s",
+            "exhaustive_over": "2^n car partitions x k! pickup-order permutations per car",
+            "fixed_rule": "when onboard is full go to nearest onboard destination; between current floor and next pickup floor stop at nearest onboard destination first",
+        },
         "provenance": (
             "SYN DES + exact exhaustive ordered-partition search over 2 middle-core cars "
             f"(capacity=9, n_trips in {list(trip_sizes)}, seeds {seed_base}.. , "
@@ -438,7 +452,7 @@ def run_reference(
         ),
         "method": {
             "assignment": "exhaustive 2^n partitions",
-            "ordering": "exhaustive k! pickup permutations per car (DP-free full enumeration)",
+            "ordering": "exhaustive k! pickup permutations per car under fixed passenger-level route rule",
             "physics": "elevator_sim.kinematics travel_time_s / dwell_time_s (identical to DES)",
             "release_time_respected": True,
             "max_exhaustive_trips": MAX_EXHAUSTIVE_TRIPS,

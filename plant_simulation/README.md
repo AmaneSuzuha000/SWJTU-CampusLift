@@ -19,7 +19,7 @@
 | 桥接层 | 伴随开源仓库 `PlantSimulationBridge`（`https://github.com/AmaneSuzuha000/PlantSimulationBridge`，包名 `psbridge`），通过环境变量 `PLANT_SIM_BRIDGE_ROOT`、`--bridge-root` 或同目录克隆配置；**只读引用**：仅 `ensure_bridge_importable` + 导入 `psbridge.{com.executor,com.win32,config,core.ops}` | `plant_simulation/bridge_utils.py` |
 | COM 执行器 | `ComExecutor(name="campuslift-ps13", initializer=pythoncom_initializer, finalizer=pythoncom_finalizer)` | `build_campus_lift.py:343-347` |
 | 会话配置 | `BridgeConfig(com_timeout_s=45.0, operation_timeout_s=120.0, allow_model_write=True, auto_save_on_disconnect=False, backend="win32")` | `build_campus_lift.py:334-342` |
-| 进程卫生 | 全流程 **零 `taskkill`**、**零 `SetTrustModels`**；COM 实例由隔离后端以 `DispatchEx` 托管并按 `ops.disconnect()` / `executor.close()` 有序释放（`finally` 块） | `build_campus_lift.py:448-450`、`run_ps13_experiments.py:448-450` |
+| 进程卫生 | 全流程 **零 `taskkill`**、**零 `SetTrustModels`**；COM 实例由隔离后端以 `DispatchEx` 托管并按 `ops.disconnect()` / `executor.close()` 有序释放（`finally` 块）。`verify_new_owned_process` 已验证自动化会话可与已打开的桌面 PS13 GUI 共存（只新增 1 个自身拥有的隐藏实例），不会干扰用户窗口 | `build_campus_lift.py:448-450`、`run_ps13_experiments.py:448-450`、`tests/test_equivalence_and_audit.py` |
 | 许可合规 | 仅调用本地已授权 PS13 实例；模板 `.spp` 以 `shutil.copy2` 复制到 `plant_simulation/runs/run_*/` 后**在副本上**构建，绝不改写安装目录模板 | `build_campus_lift.py:327-330` |
 
 > **为什么必须用隔离 `DispatchEx`**：桌面上可能同时打开 PS13 GUI 窗口。隔离后端把自动化实例与交互实例分离，避免 COM `GetActiveObject` 连接到正在编辑的窗口；同时 `auto_save_on_disconnect=False` 保证脚本化载入不会在用户模型上产生隐式保存。
@@ -96,13 +96,13 @@
 | `GroupController` | `CLCars` | `.InformationFlow.&TableFile` | (180, 60) | — | 13 列轿厢状态表（`CarID, Core, Floor, Dir, AvailS, LoadPax, TargetF, NextTrip, Stops, FloorsMoved, Enabled, InTransit, PrepTarget`） |
 | `GroupController` | `CLWaiting` | `.InformationFlow.&TableFile` | (300, 60) | — | 10 列乘客状态表（`PID, ArrS, Orig, Dest, Core, Dir, State, BoardS, AlightS, Bypasses`；`State`: 0 候梯 / 1..3 已在梯 / 9 完成） |
 | `GroupController` | `CLCallAges` | `.InformationFlow.&TableFile` | (420, 60) | — | 外呼登记表（`Core, Floor, Dir, PressedAtS, AssignedCar`）——同一时刻同呼只登记一次，是 B1 ETA 平手来源 |
-| `GroupController` | `CLMipAssign` | `.InformationFlow.&TableFile` | (540, 60) | — | 外部 SCIP 指派回写表（`CarID, Floor, Dir`） |
+| `GroupController` | `CLMipAssign` | `.InformationFlow.&TableFile` | (540, 60) | — | 外部 SCIP 指派回写表（**4 列：`Core, CarID, Floor, Dir`**；`CarID` 为 0-based，`Core ∈ {"wing","middle"}`） |
 | `GroupController` | `CLDispatch` | `.InformationFlow.&Method` | (120, 180) | — | 选策略 → 逐梯 FSM 决定 `TargetF`/`Dir` → 预约 `CLOnCarArrive` |
 | `GroupController` | `CLOnCarArrive` | `.InformationFlow.&Method` | (280, 180) | — | 到站：满载过站计数、下客、换向、上客、内选承诺清除、驻留 `dwell`、记 `CLLog` |
 | `GroupController` | `CLFinalize` | `.InformationFlow.&Method` | (440, 180) | — | 汇总 `CLRunSummary`（11 指标）与 `CLFloorStats`（12 层×4 列）、写 7 个 KPI |
 | `StrategyLibrary` | `Strat_B1_ETA_I0` | `.InformationFlow.&Method` | (80, 100) | — | 现行基准：纯 ETA 最近梯（`I0` 信息级） |
 | `StrategyLibrary` | `Strat_B3_MPC_I2` | `.InformationFlow.&Method` | (240, 100) | — | 公平预测软分区（`I2`）：老化优先 + 载荷惩罚 + 软区非对称 + 空梯预置 |
-| `StrategyLibrary` | `Strat_MIP_External` | `.InformationFlow.&Method` | (400, 100) | — | 先跑 B1 兜底，再以 `CLMipAssign` 覆盖 `(Core, Floor, Dir)` 命中的指派 |
+| `StrategyLibrary` | `Strat_MIP_External` | `.InformationFlow.&Method` | (400, 100) | — | **纯外部策略**：先清空 `CLCallAges[5]`，再按 `CLMipAssign(Core, CarID, Floor, Dir)` 逐行覆盖 `AssignedCar := CarID + 1`；不调用 B1 兜底、不清零空闲梯 `CLCars[13, ci]` 预置目标 |
 | `StatisticsCenter` | `CLLog` | `.InformationFlow.&TableFile` | (60, 60) | — | 逐乘客完成日志（9 列，含 `WaitS`、`Bypasses`） |
 | `StatisticsCenter` | `CLFloorStats` | `.InformationFlow.&TableFile` | (180, 60) | — | 分楼层 `PaxCount / MeanWaitS / Bypasses` |
 | `StatisticsCenter` | `CLRunSummary` | `.InformationFlow.&TableFile` | (300, 60) | — | 11 项运行级指标（含 `conservation_ok`） |
@@ -129,7 +129,7 @@
 | `02_DemandGenerator__CLOnArrival.simtalk` | `DemandGenerator.CLOnArrival` | 1951 | 到达登记 + 外呼去重登记 + 触发 `CLDispatch` / `CLUpdate3D` |
 | `03_StrategyLibrary__Strat_B1_ETA_I0.simtalk` | `StrategyLibrary.Strat_B1_ETA_I0` | 2063 | ETA 成本 = `abs(cf-tf)`（空闲）/ 方向一致直达 / 否则延伸折返 `(extF-cf)+abs(extF-tf)+2.0` |
 | `04_StrategyLibrary__Strat_B3_MPC_I2.simtalk` | `StrategyLibrary.Strat_B3_MPC_I2` | 4730 | 老化优先排序 + B1 成本 + 载荷惩罚（`cap:+80.0`、`cap-2:+24.0`、`cap-3:+10.0`）+ 软分区惩罚（`tf<=6 & ci=2 → 12.0`、`tf>6 & ci=3 → 14.0`，超 90 s 老化衰减 `(callAge-90)*0.15`）+ 已指派负载 `1.5×` + 空梯预置（早高峰 `9` / `11` / `6`） |
-| `05_StrategyLibrary__Strat_MIP_External.simtalk` | `StrategyLibrary.Strat_MIP_External` | 701 | B1 兜底 + `CLMipAssign` 覆盖（`CarID+1` 映射为 1-based 列索引） |
+| `05_StrategyLibrary__Strat_MIP_External.simtalk` | `StrategyLibrary.Strat_MIP_External` | 689 | 纯外部指派覆盖：清空 `CLCallAges[5]` 后按 `(Core, CarID, Floor, Dir)` 写 `AssignedCar := CarID + 1`，不调用 B1 |
 | `06_GroupController__CLDispatch.simtalk` | `GroupController.CLDispatch` | 5343 | 策略分派 + 三梯 FSM（内选优先、方向性扫掠、空梯 `PrepTarget`）+ 行程时间 `dt = 2.2 + d*(3.0/1.6)` |
 | `07_GroupController__CLOnCarArrive.simtalk` | `GroupController.CLOnCarArrive` | 4867 | 满载过站计数、下客、换向、上客、内选承诺清除、驻留 `dwell = 2.0 + max(2.0, 0.8·nAl + 1.0·nBd) + 2.5` |
 | `08_GroupController__CLFinalize.simtalk` | `GroupController.CLFinalize` | 4052 | 守恒校验 `nArr = nDone + nOnb + nWait`、`CLRunSummary` / `CLFloorStats` / KPI 写回 |
@@ -155,7 +155,7 @@
 var p : object := str_to_obj(".Models.CampusLift.GroupController.CLParams");p[1, 1] := 12; p[2, 1] := 9;p[3, 1] := "B3_MPC_I2"; p[4, 1] := 0;p[5, 1] := "drain"; p[6, 1] := 3300.00;p[7, 1] := "morning_peak"; p[8, 1] := 0;p[9, 1] := 7;
 ```
 
-⇒ 全部 20 种子 × 2 策略、5 档负载、4 类运力/故障、1 个 SCIP 闭环场景，**零次修改模型源码**，仅通过 `CLParams` + `CLTrips` 两张表切换。
+⇒ 全部 20 种子 × 2 策略、5 档负载、4 类运力/故障、5 种子全尺度 SCIP 闭环，**零次修改模型源码**，仅通过 `CLParams` + `CLTrips` 两张表切换。
 
 ---
 
@@ -193,7 +193,7 @@ str_to_obj("...BuildingFrame.FloorQ_" + to_str(fl))._3D.Scale := makeArray(0.85,
 
 ### 3.2 Plant Simulation 13 运行截图（DPI 感知 `PrintWindow`）
 
-截图由 `capture_ps13_window(out_path, target_hint)` 完成：`shcore.SetProcessDpiAwareness(2)` → `EnumWindows` 匹配标题含 `Plant Simulation`/`Tecnomatix` 的窗口 → `ShowWindow(SW_MAXIMIZE)` → 子窗口按 `CampusLift` / `BuildingFrame` 最大化 → `user32.PrintWindow(hwnd, dc, 2)`（`PW_RENDERFULLCONTENT`，可捕获 OpenGL 3D 视口）→ `PIL` 存盘。全部返回 `res=1`（PrintWindow 成功），分辨率 `3200 × 1904`（`results/validation/cross_validation.json` → `screenshots`）。
+截图由 `capture_ps13_window(out_path, target_hint)` 完成：`shcore.SetProcessDpiAwareness(2)` → `EnumWindows` 匹配标题含 `Plant Simulation`/`Tecnomatix` 的窗口 → `ShowWindow(SW_MAXIMIZE)` → 子窗口按 `CampusLift` / `BuildingFrame` 最大化 → `user32.PrintWindow(hwnd, dc, 2)`（`PW_RENDERFULLCONTENT`，可捕获 OpenGL 3D 视口）→ `PIL` 存盘。历史采集全部返回 `res=1`（PrintWindow 成功），分辨率 `3200 × 1904`；当前仓库保留三张 `results/figures/ps13_*.png`，最近一次模型重建使用 `--no-shots` 未重写截图元数据字段。
 
 | 截图 | 窗口标题（实测） | 采集条件 | 3D/2D 内容判读 |
 |---|---|---|---|
@@ -234,7 +234,7 @@ python -B -X utf8 -m plant_simulation.build_campus_lift
 python -B -X utf8 -m plant_simulation.build_campus_lift --execute --confirm-real-machine
 
 # 3) Plant Simulation 13原生批量实验：20 种子配对 + 负载扫描 + 运力/故障 + PS13<->SCIP 闭环
-python -B -X utf8 -m plant_simulation.run_ps13_experiments --execute --confirm-real-machine --seeds 20
+python -B -X utf8 -m plant_simulation.run_ps13_experiments --execute --confirm-real-machine --seeds 20 --closed-loop-seeds 5
 ```
 
 ---
@@ -251,7 +251,7 @@ python -B -X utf8 -m plant_simulation.run_ps13_experiments --execute --confirm-r
 | 最差楼层等待（2F–12F 均值） | **481.52 s** | **328.13 s** | **−153.39 s（−31.86%）** |
 | 守恒校验（20/20 种子 `conservation_ok`） | `true` | `true` | 100% |
 
-补充（Python DES 同轨迹对照，用于 跨仿真器验证）：`B1_ETA_I0` Python 均值 157.19 s（配对差 −3.056 s，`p = 0.4325`）；`B3_MPC_I2` Python 均值 108.07 s（配对差 −0.002 s，`max |diff| = 0.010 s`）。详见 `research/CROSS_SIMULATOR_VALIDATION.md`。
+补充（Python DES 同轨迹对照，用于跨仿真器验证）：修复后的 Python 事件语义与 SimTalk `CLDispatch` 逐事件对齐（全局核心筒 `dispatch_all`），`B1_ETA_I0` Python 均值 **154.13 s**（配对差 `0.000 s`，TOST 边界 ±1.0 s、`p = 0.0`、90% CI `[0,0]`）；`B3_MPC_I2` Python 均值 **108.07 s**（配对差 `0.000 s`，TOST 等价）；两策略 20/20 种子 5F 等待与 5F 过站逐一相等，原始残差 ≤0.005 s。详见 `research/CROSS_SIMULATOR_VALIDATION.md`。
 
 ### 5.2 客流强度敏感性（40%–120%，每档 5 种子均值，原生 PS13）
 
@@ -303,50 +303,61 @@ python -B -X utf8 -m plant_simulation.run_ps13_experiments --execute --confirm-r
 
 ```text
 ┌──────────────────────── Plant Simulation 13.0.0.839（Plant Simulation 13 COM） ─────────────────────────┐
-│  EventController 步进至 t_target = 10, 20, 30, ... 360 s（step_s = 10.0）                  │
+│  EventController 以 fixed 10 s 网格步进：t_target = 10, 20, 30, ...（step_s = 10.0）         │
 │      │                                                                                   │
 │      ├─ 状态读出（COM read_table_range / evaluate）                                        │
-│      │    GroupController.CLCars     1..3 行 × 12 列  → floor/dir/load/AvailS             │
-│      │    GroupController.CLCallAges 1..n 行 × 5 列   → (Core, Floor, Dir, PressedAtS)     │
+│      │    GroupController.CLCars     1..3 行 × 13 列  → floor/dir/load/car_calls/avail/prep │
+│      │    GroupController.CLCallAges 1..n 行 × 5 列   → (Core, Floor, Dir, PressedAtS)      │
 │      │    GroupController.CLWaiting  1..n 行 × 7 列   → State∈{2,3} 即 "已指派内选" → car_calls│
 │      │    EventController.SimTime  → 兼容数值 与 hh:mm(:ss) 文本解析                       │
 │      ▼                                                                                   │
-│  SCIP 6.2.1 (pyscipopt) solve_mip_exact(alpha=1.0, beta=0.8, gamma=0.05,                  │
-│      max_calls_per_car=3, time_limit_s=0.25, 取最老 5 个外呼窗口)                          │
+│  SCIP 6.2.1 (pyscipopt) solve_mip_exact(alpha=1.0, beta=1.0, gamma=0.05,                 │
+│      max_calls_per_car=3, time_limit_s=0.25, 取最老 5 个 middle 外呼窗口)                   │
 │      ▼                                                                                   │
-│  可行性校验（res["feasible"] and res["max_cons_violation"] == 0.0）                        │
+│  可行性校验（res["feasible"] and res["max_cons_violation"] == 0.0）；不可行/空指派→贪心兜底   │
 │      ▼                                                                                   │
-│  写回 GroupController.CLMipAssign（CarID / Floor / Dir 三列）→ CLDispatch.execute          │
-│      │     StrategyLibrary.Strat_MIP_External：先跑 B1_ETA_I0 兜底，                      │
-│      │     再按 (Floor, Dir) 命中覆盖 CLCallAges.AssignedCar := CarID + 1                  │
+│  写回 GroupController.CLMipAssign（Core / CarID / Floor / Dir 四列）与空闲车 CLCars[13] 预置    │
+│      │     再执行 CLDispatch.execute                                                        │
+│      │     StrategyLibrary.Strat_MIP_External：纯外部策略，先清空上一轮 CLCallAges[5]，      │
+│      │     再按 (Core, Floor, Dir) 逐行覆盖 AssignedCar := CarID + 1（不调用 B1 兜底）      │
 │      ▼                                                                                   │
-│  PS13 原生执行到达/上客/下客/驻留，进入下一决策步                                            │
+│  PS13 原生执行到达/上客/下客/驻留，进入下一 10 s 决策点；wing 外呼直接指派 Car 0           │
 └──────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**场景**：`seed=2026` 生成 **30 人次** `middle` 双梯早高峰脉冲，到达窗口 `0–120 s`，起点均匀取自 `{2..12}`，85% 目的地为 `1F`（下行），按到达时间排序后写入 `CLTrips`。同轨迹先跑 `B1_ETA_I0` 原生对照，再跑 `MIP_EXTERNAL` 闭环。
+**场景**：`morning_peak` 全早高峰、三梯双核心筒、`capacity=9`、`cutoff_policy="drain"`，配对 CRN 种子 **`1000..1004`（5 个）**，共 **2,496 人次**。同轨迹先跑 PS13 原生 `B1_ETA_I0`，再跑 `MIP_EXTERNAL` 闭环，同时用 Python DES 事件驱动 `MIPRollingPolicy(beta=1.0, gamma=0.05, time_limit_s=0.25)` 跑同一行程做三路对照。
 
 ### 6.2 闭环实测指标（取自 `results/validation/ps13_scip_closed_loop.json`）
 
 | 指标 | 实测值 |
 |---|---|
-| 仿真人次 `n_trips` | 30 |
-| 决策步长 `step_s` | 10.0 s |
-| 有呼叫的决策周期 `decision_epochs_with_calls` | **18** |
-| SCIP 求解次数 `scip_solves` | **18** |
-| SCIP 求得最优 `scip_optimal_count` | **18** |
-| 最优率 `scip_optimal_rate` | **1.0（100%）** |
-| SCIP 平均求解耗时 `scip_mean_solve_ms` | **5.665 ms** |
-| 可行性校验通过 `feasibility_checks_passed` | **18 / 18** |
-| `B1_ETA_I0` 平均等待 | **44.23 s** |
-| `B1_ETA_I0` 最差楼层等待 | **152.95 s** |
-| `B1_ETA_I0` 完成 / 守恒 | 30 完成，`conservation_ok = true` |
-| **PS13 ↔ SCIP 闭环平均等待** | **37.78 s** |
-| **PS13 ↔ SCIP 闭环最差楼层等待** | **94.82 s**（−58.13 s，−38.01%） |
-| 闭环完成 / 守恒 | 30 完成，`conservation_ok = true` |
-| **平均等待削减 `wait_reduction_pct`** | **−14.59%** |
+| 种子数 / 仿真人次 `n_trips_total` | 5 / **2,496** |
+| 决策步长 `step_s` | 10.0 s（固定网格） |
+| 控制网格周期 `control_grid_epochs` | **1,646** |
+| 有呼叫的决策周期 `decision_epochs_with_calls` | **1,183** |
+| SCIP 求解次数 `scip_solves` | **1,022** |
+| SCIP 求得最优 `scip_optimal_count` | **1,018 / 1,022（99.61%）** |
+| 可行性校验通过 `feasibility_checks_passed` | **1,021 / 1,022（99.90%）** |
+| 贪心兜底次数 `fallback_count` | **3**（1 次不可行 + 2 次空指派） |
+| 平均 / P95 / 最大求解耗时 | **6.296 / 12.516 / 79.17 ms** |
+| `PS13 B1_ETA_I0` 平均等待 | **161.06 s**（5F 177.35 s，最差层 476.20 s，5F 过站 119.4） |
+| `PS13 B1_ETA_I0` 完成 / 守恒 | 2,496 完成，`all_conservation_ok = true` |
+| **PS13 ↔ SCIP 闭环平均等待** | **93.16 s**（**−42.16%**） |
+| **PS13 ↔ SCIP 闭环 5F 平均等待** | **92.80 s**（**−47.67%**） |
+| **PS13 ↔ SCIP 闭环最差楼层** | **215.74 s**（**−54.70%**） |
+| **PS13 ↔ SCIP 闭环 5F 满载过站** | **42.2**（**−64.66%**） |
+| 闭环完成 / 守恒 | 2,496 完成，`all_conservation_ok = true` |
+| Python 事件驱动 `MIP-Rolling` 平均等待 | **93.54 s**（5F 99.22 s，最差层 225.29 s，5F 过站 47.2） |
 
-**判读**：在 30 人次、仅 18 个决策周期的**极短脉冲**内，精确 MIP-Rolling 已在 Plant Simulation 13 上兑现 **−14.59%** 平均等待与 **−38.01%** 最差楼层等待，且全流程零不可行、零守恒违例、单次求解均值 5.665 ms（远低于 10 s 决策周期，实时性余量约 3 个数量级）。这证明"数学精确解 → 工业仿真执行"的最后一公里是**表驱动闭环**，不是离线回放。
+| Seed | 人次 | PS13 `B1` (s) | PS13 ↔ SCIP (s) | 相对 `B1` | Python MIP (s) | SCIP 求解 / 最优 |
+|---|---|---|---|---|---|---|
+| 1000 | 499 | 158.68 | 105.12 | −33.75% | 97.59 | 197 / 197 |
+| 1001 | 468 | 121.13 | 71.21 | −41.21% | 63.99 | 221 / 220 |
+| 1002 | 532 | 211.09 | 118.25 | −43.98% | 130.63 | 204 / 203 |
+| 1003 | 503 | 152.10 | 84.61 | −44.38% | 80.24 | 203 / 201 |
+| 1004 | 494 | 162.32 | 86.59 | −46.65% | 95.25 | 197 / 197 |
+
+**判读**：在全早高峰、2,496 人次、1,022 次求解的真实 COM 闭环中，SCIP 滚动优化把 PS13 原生平均等待从 **161.06 s** 压到 **93.16 s（−42.16%）**，5F 等待 −47.67%，最差楼层 −54.70%，5F 满载过站 −64.66%，且完成数与守恒全部成立；同轨迹 Python 事件驱动 MIP 均值 **93.54 s**，与闭环差 −0.41%，差异来自固定 10 s 网格与事件触发重解的决策时点不同。求解平均 6.296 ms（P95 12.516 ms，最大 79.17 ms），远低于 10 s 决策周期；固定网格限时求解的运行间差异（见 `CROSS_SIMULATOR_VALIDATION.md` §5.3）已披露。
 
 ---
 
@@ -362,19 +373,19 @@ python -B -X utf8 -m plant_simulation.build_campus_lift
 python -B -X utf8 -m plant_simulation.build_campus_lift --execute --confirm-real-machine
 
 # Plant Simulation 13 批量实验 + SCIP 闭环
-python -B -X utf8 -m plant_simulation.run_ps13_experiments --execute --confirm-real-machine --seeds 20
+python -B -X utf8 -m plant_simulation.run_ps13_experiments --execute --confirm-real-machine --seeds 20 --closed-loop-seeds 5
 
-# 仓库回归测试（不依赖 PS13，23 项）
+# 仓库回归测试（不依赖 PS13，29 项）
 python -B -X utf8 -m pytest -q -p no:cacheprovider
 ```
 
 ### 7.2 验证摘要
 
-- **原生运行**：Plant Simulation `13.0.0.839`，隔离 `DispatchEx` COM，会话自动释放，不修改安装模板。
+- **原生运行**：Plant Simulation `13.0.0.839`，隔离 `DispatchEx` COM，可与已打开的用户 GUI 共存，会话自动释放，不修改安装模板。
 - **模型结构**：删除模板 Demo 的独立 `.Models.CampusLift`，7 个子 Frame + 5 层架构；全部 SimTalk 1.0 方法通过离线 lint 并导出 10 份 `.simtalk`。
 - **独立模型**：[baseline.spp](models/baseline.spp) 与 [optimized.spp](models/optimized.spp) 可在 GUI 中直接打开运行，含 seed=1000 早高峰客流。
-- **原生实验结果**：20 种子平均等待 `154.13 s → 108.07 s`，5F `173.57 → 107.92 s`，5F 满载过站 `102.0 → 51.5`，最差楼层 `481.52 → 328.13 s`。
+- **原生实验结果**：20 种子平均等待 `154.13 s → 108.07 s`，5F `173.57 → 107.92 s`，5F 满载过站 `102.0 → 51.5`，最差楼层 `481.52 → 328.13 s`；Python/PS13 同轨迹 TOST 等价（±1.0 s，`p=0.0`，20/20 种子一致）。
 - **可视化**：事件驱动 3D（3 轿厢 + 12 候梯柱 + 7 KPI）及 3 张 `3200×1904` 运行截图。
-- **闭环联动**：PS13 ↔ SCIP 6.2.1 共 18 次求解全部最优，平均等待 `44.23 → 37.78 s`（−14.59%），守恒校验通过。
+- **闭环联动**：PS13 ↔ SCIP 6.2.1 全尺度 5 种子共 1,022 次求解、1,018 次最优（99.61%）、1,021/1,022 可行性通过，平均等待 `161.06 → 93.16 s`（−42.16%），5F `177.35 → 92.80 s`（−47.67%），最差楼层 `476.20 → 215.74 s`（−54.70%），守恒校验通过。
 
 > 总结：模块化原生 `.spp`、事件驱动 3D、SimTalk 1.0 事件闭环与原生实验管理均已在 Plant Simulation 13 `13.0.0.839` 上验证；跨仿真器一致性结果见 `research/CROSS_SIMULATOR_VALIDATION.md`。

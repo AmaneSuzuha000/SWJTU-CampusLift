@@ -654,23 +654,23 @@ def _method_strat_mip_external(r: str) -> str:
 is
   ages : object;
   mip : object;
-  b1 : object;
   ai : integer;
   mi : integer;
   matched : integer;
 do
-  b1 := str_to_obj("{r}.StrategyLibrary.Strat_B1_ETA_I0");
-  b1.execute;
   ages := str_to_obj("{r}.GroupController.CLCallAges");
   mip := str_to_obj("{r}.GroupController.CLMipAssign");
+  for ai := 1 to ages.yDim loop
+    ages[5, ai] := 0;
+  next;
   if mip.yDim = 0 then
     return true;
   end;
   for ai := 1 to ages.yDim loop
     matched := 0;
     for mi := 1 to mip.yDim loop
-      if mip[2, mi] = ages[2, ai] and mip[3, mi] = ages[3, ai] then
-        ages[5, ai] := mip[1, mi] + 1;
+      if mip[1, mi] = ages[1, ai] and mip[3, mi] = ages[2, ai] and mip[4, mi] = ages[3, ai] then
+        ages[5, ai] := mip[2, mi] + 1;
         matched := 1;
         exitloop;
       end;

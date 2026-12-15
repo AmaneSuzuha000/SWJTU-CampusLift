@@ -10,13 +10,13 @@
 
 | # | 验证手段 | 独立性来源 | 判定标准 | 实测结果 |
 |---|---|---|---|---|
-| **检查 1** | **独立穷举 oracle** `solve_brute_force` | 不建 LP/MIP、不调用任何求解库；直接枚举 $\pi(h)\in\mathcal{E}\cup\{-1\}$ 并调同一 `_evaluate_car_subset` 与同一目标式 | $\lvert\text{SCIP obj}-\text{BF obj}\rvert = 0$ | **6/6 用例 `abs_obj_diff = 0.0`** |
+| **检查 1** | **归属枚举 oracle** `solve_brute_force` | 不建 LP/MIP、不调用任何求解库；直接枚举 $\pi(h)\in\mathcal{E}\cup\{-1\}$ 并调**同一** `_evaluate_car_subset` 与同一目标式（验证集合划分 MILP 建模，不独立验证路由物理） | $\lvert\text{SCIP obj}-\text{BF obj}\rvert = 0$ | **6/6 用例 `abs_obj_diff = 0.0`** |
 | **检查 2** | **独立约束违反校验**（求解后由 Python 重新核对覆盖唯一性/重复覆盖/$\varepsilon$ 越界/全覆盖） | 与 SCIP 模型完全分离的代码路径（`solve_mip_exact` 尾部，非硬编码） | `max_cons_violation == 0.0` | **6/6 用例 `0.000e+00`** |
 | **检查 3** | **方向性扫掠物理探针**（用例 4） | 直接调用 `_evaluate_car_subset`，不经过任何优化器 | 空梯在 $f=1$ 面对下行呼时必须先达最高呼再向下扫掠 | $w_{10,-1}=19.075 < w_{5,-1}=37.15$，`earlier_honored=true` |
 | **检查 4** | **内选承诺探针**（用例 5） | 同上直调 | 满载 9/9、$D=\{1\}$ 时必先抵 1F 清空轿厢方可折返 | `milestone_floor=1`、`first_served_floor=6`、$w_5=51.05>w_6=40.475$、`floors=18`、`stops=4` |
 | **检查 5** | **$\varepsilon$-约束双侧一致性**（用例 6：可行 $\varepsilon=30$ s ＋ 不可行 $\varepsilon=5$ s） | SCIP 与独立穷举各自判定 | 可行侧目标一致；不可行侧双方均不可行 | 可行：`feasible_count=2`、obj $=48.49$；不可行：`agreed_infeasible=true`、`brute_force_feasible_count=0` |
 
-> **检查 1 的独立性为何有效**：若 SCIP 模型有建模错误（如漏约束、错线性化、大 M 取值不当），SCIP 会给出与「同一目标＋同一物理」的穷举解**不同**的最优值；反之若物理评估 `_evaluate_car_subset` 有误，两者会**同错**但被检查 3/检查 4 的解析探针与 §3 的守恒/积分不变量捕获。三者构成**三角互证**。
+> **检查 1 的独立性边界（审计修正）**：若 SCIP 模型有建模错误（漏约束、错线性化、大 M 取值不当），SCIP 会给出与归属枚举**不同**的目标值，因此检查 1 有效约束了 **MILP 建模/线性化/约束逻辑**。但 `solve_brute_force` 与 `solve_mip_exact` 共享 `_evaluate_car_subset`（且每子集仅生成一条规范方向性扫掠路线，不枚举任意服务排列），所以它**不独立验证路由物理评估器**；物理语义由检查 3/4 的解析探针、§3 守恒/积分不变量以及 Python DES ↔ Plant Simulation 13 交叉验证共同约束。代理目的层对 `wait_by_call` 的影响已由 `results/optimization/proxy_wait_audit.json` 定量披露（混合方向案例 30.525 s vs 实际 45.530 s）。
 
 ---
 
@@ -90,13 +90,13 @@ brute_force_status = "infeasible" ;  brute_force_feasible_count = 0 ;  agreed_in
 
 ## 3. 自动化测试与不变量校验
 
-### 3.1 单元测试（23/23 通过）
+### 3.1 单元测试（29/29 通过）
 
 **复现命令与测试输出**：
 ```
 > python -B -X utf8 -m pytest -q -p no:cacheprovider
-.......................                                                  [100%]
-23 passed in 4.38s
+.............................                                            [100%]
+29 passed in 5.39s
 ```
 
 | 文件 | 测试函数 | 覆盖的不变量 |
@@ -109,11 +109,17 @@ brute_force_status = "infeasible" ;  brute_force_feasible_count = 0 ;  agreed_in
 | | `test_information_tier_isolation` | **$\Omega_{\text{tier}}$ 严格投影**：`I0⊂I1⊂I2`，任何 tier 都不含隐藏队列人数与未来到达 |
 | | `test_od_matrix_and_causal_forecast` | $\lambda_{ii}\equiv0$、$\lambda_{ij}\ge0$、$F_{\text{5min}}$ 严格因果（仅读先验与当前时刻） |
 | | `test_baselines_serve_all_passengers` | 全部基线 `completion_rate=1.0` |
-| `tests/test_mip_exact.py` | `test_mip_exact_matches_brute_force_six_cases` | **检查 1**：6/6 用例 SCIP 与独立穷举一致（`abs_obj_diff=0.0`、`gap=0.0`）+ `max_cons_violation=0.0` |
+| `tests/test_mip_exact.py` | `test_mip_exact_matches_brute_force_six_cases` | **检查 1**：6/6 用例 SCIP 与归属枚举一致（`abs_obj_diff=0.0`、`gap=0.0`）+ `max_cons_violation=0.0` |
 | | `test_evaluate_car_subset_full_cabin_empties_at_single_car_call` | **检查 4 的自动化版**：单内选目的地时一次性清空轿厢（`est_load→0`） |
 | | `test_mip_exact_eps_constraint_infeasible_no_crash` | **检查 5 的自动化版**：过紧 $\varepsilon$ 干净返回 `infeasible` 而不抛异常 |
 | | `test_mip_rolling_online_feasibility_and_conservation` | M5 在线：`completion_rate=1.0`、`conservation_ok=true`、`queue_integral_abs_err_s=0.0`、`relaxation/fallback` 遥测存在 |
-| | `test_offline_reference_lower_bounds_online_policies` | 理想离线界 $\le$ 全部在线策略（下界性质成立）、`non_causal=true`、`exhaustive=true` |
+| | `test_offline_reference_lower_bounds_online_policies` | 全知参考在测试实例上不劣于在线策略；`non_causal=true`、`fair_online_baseline=false`、`exhaustive=true` |
+| `tests/test_equivalence_and_audit.py` | `test_paired_tost_equivalent_and_non_equivalent` | 预冻结 TOST 等价/非等价判定与 90% CI 行为 |
+| | `test_new_owned_plant_simulation_process_can_coexist_with_user_gui` | 隔离 `DispatchEx` 可与已打开用户 GUI 共存，仍要求恰好 1 个新拥有进程 |
+| | `test_dispatch_runs_for_all_cores_on_every_event` | Python 全局 `dispatch_all` 与 SimTalk `CLDispatch` 语义一致（每个事件触发所有核心筒重派） |
+| | `test_mip_rolling_non_anticipative_and_state_key_sensitivity` | 未来字段不改变 MIP 动作；老化/可用时刻/内选承诺变化会改变状态指纹 |
+| | `test_proxy_audit_quantifies_proxy_wait_mismatch` | 代理目的层会改变 `wait_by_call`（量化审计回归） |
+| | `test_hall_call_assignment_is_reassignable_but_onboard_destination_is_not` | 厅门呼叫可重分配，但在梯内选目的地仍被保护且守恒成立 |
 
 ### 3.2 守恒与积分恒等式的全量校验
 
@@ -132,22 +138,23 @@ brute_force_status = "infeasible" ;  brute_force_feasible_count = 0 ;  agreed_in
 | 校验项 | 实测区间（6 组 $\beta$ / 5 组 $\varepsilon$） | 判据 |
 |---|---|---|
 | `completion_rate` | **1.0 / 1.0** | 必须恒为 1.0 |
-| `scip_optimal_rate` | 0.9855–0.9992（方法 A）／0.9992–0.9998（方法 B） | ≥0.98 |
-| `relaxation_count` | 0（方法 A）／2,085–3,969（方法 B） | 与 $\varepsilon$ 语义自洽 |
-| `fallback_count` | 4–12（方法 A）／1–3（方法 B） | ≤0.25% 决策 |
-| 均值求解耗时 | 3.001–17.523 ms | ≪ 250 ms 硬预算 |
+| `scip_optimal_rate` | 0.9845–0.9989（方法 A）／0.9988–0.9993（方法 B） | ≥0.98 |
+| `relaxation_count` | 0（方法 A）／2,998–5,679（方法 B） | 与 $\varepsilon$ 语义自洽 |
+| `fallback_count` | 5–31（方法 A）／3–7（方法 B） | ≤0.5% 决策 |
+| 均值 / P95 / 最大求解耗时 | 3.020–16.854 ms / 3.82–58.54 ms / 14.52–474.07 ms | 均值 ≪ 250 ms 时间上限 |
 | `max_w_cap` 透传 | `null`（A）／45–150（B） | 与设定一致 |
 
-### 3.4 理想离线参考界的性质校验（`offline_reference.json`）
+### 3.4 理想离线全知参考的性质校验（`offline_reference.json`）
 
 | 校验项 | 实测 |
 |---|---|
-| `benchmark_label` / `warning` | 含 `IDEAL OFFLINE OMNISCIENT REFERENCE ONLY — non-causal ... NOT a fair online baseline` |
+| `benchmark_label` / `warning` | 含 `IDEAL OFFLINE OMNISCIENT REFERENCE ONLY — non-causal ... NOT a fair online baseline`；并声明不是经证明的严格数学下界 |
+| `interpretation.certified_mathematical_lower_bound` | `false`（仅在固定乘客级运行规则下穷举分配 × 接客顺序）；可解析证明的宽松下界为 `naive_release_lower_bound` |
 | 每实例 `non_causal` / `fair_online_baseline` / `exhaustive` | `true` / `false` / `true`（6/6） |
 | 穷举规模与公式一致 | $n=6$: 1,957 / $n=7$: 13,700 / $n=8$: 109,601（$=\sum_k\binom nk k!$，逐位吻合） |
-| 平凡下界 $\le$ 离线最优 | 0.9725≤1.0367、0.0≤0.0、1.1971≤2.0614、0.2364≤0.2364、1.3406≤5.4506、0.6031≤1.3075（6/6） |
-| 离线最优 $\le$ 全部在线策略 | 6/6 实例全部成立（含 `MIP-Rolling` 81/81 次求解最优、`relaxation=0`） |
-| $n>8$ 行为 | 显式抛 `ValueError`（拒绝给出伪下界） |
+| 可解析平凡下界 $\le$ 全知参考 | 0.9725≤1.0367、0.0≤0.0、1.1971≤2.0614、0.2364≤0.2364、1.3406≤5.4506、0.6031≤1.3075（6/6） |
+| 全知参考 $\le$ 全部在线策略（经验性） | 6/6 实例全部成立（非严格数学证明，仅固定规则参考；含 `MIP-Rolling` 81/81 次求解最优、`relaxation=0`） |
+| $n>8$ 行为 | 显式抛 `ValueError`（拒绝给出伪精确参考） |
 
 ---
 
@@ -155,11 +162,11 @@ brute_force_status = "infeasible" ;  brute_force_feasible_count = 0 ;  agreed_in
 
 | 校验维度 | 结论 |
 |---|---|
-| 精确性 | `MIP-Exact` 在 6 个用例上取得全局最优，`gap = 0.0000`，与独立穷举 `abs_obj_diff = 0.0`，`max_cons_violation = 0.0`。 |
+| 精确性 | `MIP-Exact` 在 6 个用例上取得全局最优，`gap = 0.0000`，与归属枚举 `abs_obj_diff = 0.0`，`max_cons_violation = 0.0`；该精确性限定在“给定规范扫掠方案集上的集合划分 MILP”，代理模型差异见 `proxy_wait_audit.json`。 |
 | 物理一致性 | 方向性扫掠（`earlier_honored=true`）与内选承诺（`milestone_floor=1`）由解析探针锁定，并与 `simulator.py` 及 SimTalk 实现逐事件一致。 |
-| 在线可靠性 | `MIP-Rolling` 严格非预见（$\mathcal{F}_t$-可测），求解均值 3.0–17.5 ms，SCIP 最优率 98.6%–100.0%，`completion_rate = 1.0`。 |
-| 不变量 | 人数守恒（`conservation_all_ok = true`）与队列积分恒等式（`max_queue_integral_err_s = 0.0`）在全部配置上零误差；pytest 23/23 通过。 |
-| 多目标 | 加权和法在 $\beta \in [0, 1.0]$ 前沿带较同种子基线 `B1_ETA_I0`（155.56 s）均值降低 41.2%–42.4%；膝区 $\beta \in [0.5, 1.0]$（$\beta=1.0$ 均等 91.1 s、5F 100.7 s、最差 230.2 s、`byp5F` 45.7、完成率 1.0）；$\varepsilon$-约束因老化超界（严格可行率 0.2296–0.5961）前沿被加权和法严格优于。 |
+| 在线可靠性 | `MIP-Rolling` 严格非预见（$\mathcal{F}_t$-可测），求解均值 3.02–16.85 ms，SCIP 最优率 98.45%–99.89%（全尺度）/ 100%（小规模 81/81），`completion_rate = 1.0`。 |
+| 不变量 | 人数守恒（`conservation_all_ok = true`）与队列积分恒等式（`max_queue_integral_err_s = 0.0`）在全部配置上零误差；pytest 29/29 通过。 |
+| 多目标 | 加权和法在 $\beta \in [0, 1.0]$ 前沿带较同种子基线 `B1_ETA_I0`（152.92 s）均值降低 39.9%–41.2%；`MIP-Rolling` β=1.0 均值 91.45 s、5F 101.73 s、最差层 242.13 s、`byp5F` 46.9、完成率 1.0、SCIP 最优率 99.58%；按（均值，最差楼层）两目标定义的非支配集：方法 A 为 β∈{0, 0.25, 0.5, 4.0}，方法 B 为 ε∈{80, 150} s；ε-约束严格可行率 0.2172–0.5893（松弛 2,998–5,679 次）。 |
 | 边界声明 | 理想全知界标注 `non_causal` 且不作为在线基线；无虚构实测日志、无 kWh 换算、无 DCS 假设。 |
 
-> **限制与后续工作**：① `EST` 运动学与容量参数需铭牌/秒表实测校准（A7/A8/A9）；② 楼梯分流（L5）与走廊溢出（L4）未建模，5F 候梯可能被高估；③ 相对 $C_e=9$ 和 $R=720$ 的强敏感性（容量每 ±1 人约 ±20–25 s；载荷 ±20% 约 ±60–80 s）意味着绝对秒数必须绑定前提引用；④ 求解 max 耗时在 $\beta=2.0$ 已达 234.46 ms（占 250 ms 名义预算 93.8%），在 $\beta=4.0$ 达 476.02 ms 超过预算，在线部署需硬中断或限制 $\beta \le 1$。
+> **限制与后续工作**：① `EST` 运动学与容量参数需铭牌/秒表实测校准（A7/A8/A9），审计与最小现场校准协议见 `REALITY_CALIBRATION.md`；② 楼梯分流（L5）与走廊溢出（L4）未建模，5F 候梯可能被高估；③ 相对 $C_e=9$ 和 $R=720$ 的强敏感性（容量每 ±1 人约 ±16–38 s；载荷 ±20% 约 ±44–76 s）意味着绝对秒数必须绑定前提引用；④ 求解 max 耗时在 $\beta=2.0$ 达 345.39 ms、$\beta=4.0$ 达 474.07 ms，超过 250 ms 名义预算（SCIP 在节点边界检查时限），在线部署需硬中断或限制 $\beta \le 1$；⑤ 代理目的层与离线全知参考的非严格下界性质已分别在 `proxy_wait_audit.json` 与 `offline_reference.json` 量化披露。

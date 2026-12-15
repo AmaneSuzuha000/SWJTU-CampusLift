@@ -1,0 +1,78 @@
+{
+  "purpose": "Quantify that the MIP proxy destination changes wait_by_call in mixed-direction instances; proxy rule is a modeling approximation, not exact passenger-level DES.",
+  "proxy_destination_rule": {
+    "down": "1F",
+    "up": "min(n_floors, floor + 4)"
+  },
+  "mixed_case": {
+    "car_state": {
+      "car_id": 0,
+      "floor": 1,
+      "direction": 0,
+      "load_pax": 0,
+      "car_calls": [],
+      "available_delay_s": 0.0
+    },
+    "calls": [
+      [
+        1,
+        1
+      ],
+      [
+        8,
+        -1
+      ]
+    ],
+    "trips": [
+      {
+        "arrival_s": 0.0,
+        "origin": 1,
+        "dest": 12,
+        "core": "wing"
+      },
+      {
+        "arrival_s": 0.0,
+        "origin": 8,
+        "dest": 1,
+        "core": "wing"
+      }
+    ],
+    "proxy_wait_by_call_s": {
+      "1,1": 0.0,
+      "8,-1": 30.525
+    },
+    "proxy_floors_traveled": 14,
+    "proxy_stops_count": 4,
+    "des_per_floor_wait_s": {
+      "1": 0.0,
+      "8": 45.53
+    },
+    "des_total_floors_traveled": 22,
+    "des_total_stops": 4,
+    "wait_8f_proxy_s": 30.525,
+    "wait_8f_des_s": 45.53,
+    "wait_8f_difference_s": 15.005
+  },
+  "pure_down_case": {
+    "calls": [
+      [
+        5,
+        -1
+      ],
+      [
+        10,
+        -1
+      ]
+    ],
+    "proxy_wait_by_call_s": {
+      "10,-1": 19.075,
+      "5,-1": 37.15
+    },
+    "des_per_floor_wait_s": {
+      "5": 9.7,
+      "10": 51.47
+    },
+    "note": "For pure down calls whose actual destination is 1F, proxy rule matches actual destinations."
+  },
+  "conclusion": "The proxy destination does affect wait_by_call when mixed directions share a car: 8F down-call proxy wait 30.525 s vs actual DES wait 45.530 s (+15.005 s). MIP wait estimates are route-level proxy waits under a canonical directional-sweep FSM, not exact passenger-level DES trajectories. MIP-Rolling mitigates model mismatch through online re-solving; PS13 closed-loop runs depend on the native discrete-event execution for reported performance."
+}

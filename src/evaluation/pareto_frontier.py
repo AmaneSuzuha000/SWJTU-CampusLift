@@ -143,7 +143,9 @@ def run_pareto(n_seeds: int = N_SEEDS, seed_base: int = SEED_BASE) -> dict[str, 
     baselines["B3_MPC_I2"] = _summarise(b3_runs)
 
     def _run_rolling(beta: float, max_w_cap: float | None) -> tuple[dict[str, Any], dict[str, Any]]:
-        pol = MIPRollingPolicy(cfg=cfg, alpha=1.0, beta=beta, gamma=GAMMA, max_w_cap=max_w_cap)
+        pol = MIPRollingPolicy(
+            cfg=cfg, alpha=1.0, beta=beta, gamma=GAMMA, time_limit_s=0.25, max_w_cap=max_w_cap
+        )
         runs = [
             sim.run(tr, pol, tier="I2", horizon_s=3300.0, forecast_fn=fc_fn) for tr in seed_trips
         ]
@@ -174,11 +176,11 @@ def run_pareto(n_seeds: int = N_SEEDS, seed_base: int = SEED_BASE) -> dict[str, 
         "method": {
             "A_beta_weighted": {
                 "alpha": 1.0, "gamma": GAMMA, "betas": BETAS,
-                "note": "beta 加权 W_max 项；max_calls_per_car=3, 50 ms 求解预算",
+                "note": "beta 加权 W_max 项；max_calls_per_car=3, time_limit=0.25 s (250 ms) SCIP 预算",
             },
             "B_eps_constrained": {
                 "alpha": 1.0, "beta": 0.0, "gamma": GAMMA, "eps_caps_s": EPS_CAPS,
-                "note": "max_w_cap 硬约束 W_max <= eps 且强制全覆盖；不可行时松弛并计入 relaxation_count",
+                "note": "max_w_cap 硬约束 W_max <= eps 且强制全覆盖；time_limit=0.25 s；不可行时松弛并计入 relaxation_count",
             },
         },
         "baselines": baselines,

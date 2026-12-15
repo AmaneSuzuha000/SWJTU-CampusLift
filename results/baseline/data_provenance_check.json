@@ -1,0 +1,22 @@
+{
+  "committed_summary": "data/processed/dorm_tidal_summary.json",
+  "committed_n_rows": 3866,
+  "raw_export_available_locally": true,
+  "raw_export_committed_to_git": false,
+  "privacy_note": "Raw timetable exports remain outside version control. This audit records only aggregate counts, hashes, and field-agreement booleans.",
+  "raw_export_filename": "yhxt_2026-2027-1_xipu_recovered.jsonl",
+  "raw_export_sha256": "44fc282a5376943944fc1b437db92ba853b0c1a5f5a011e2e446289524c36aa6",
+  "recomputed_n_rows": 3866,
+  "recomputed_fields_match_committed": true,
+  "mismatched_fields": [],
+  "checked_fields": [
+    "n_rows",
+    "morning_departure",
+    "lunch_return_waves",
+    "afternoon_departure",
+    "evening_waves",
+    "dorm_to_academic_walk_times",
+    "dorm_walk_times"
+  ],
+  "status": "verified_match"
+}

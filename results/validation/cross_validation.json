@@ -127,9 +127,9 @@
       "ps13_worst_floor_s": 431.52,
       "ps13_completed": 499,
       "ps13_conservation_ok": true,
-      "python_mean_wait_s": 148.72,
-      "python_5f_wait_s": 96.25,
-      "python_5f_bypasses": 34
+      "python_mean_wait_s": 158.68,
+      "python_5f_wait_s": 98.21,
+      "python_5f_bypasses": 31
     },
     "optimized_seed1000": {
       "ps13_mean_wait_s": 129.08,
@@ -143,36 +143,5 @@
       "python_5f_bypasses": 45
     }
   },
-  "screenshots": {
-    "2d_modular": {
-      "ok": true,
-      "title": "staged_3d_template.spp - Tecnomatix Plant Simulation 13 - .Models.CampusLift",
-      "size": [
-        3200,
-        1904
-      ],
-      "res": 1,
-      "path": "results/figures/ps13_2d_modular.png"
-    },
-    "3d_baseline_peak": {
-      "ok": true,
-      "title": "staged_3d_template.spp - Tecnomatix Plant Simulation 13 - [.Models.CampusLift.BuildingFrame]",
-      "size": [
-        3200,
-        1904
-      ],
-      "res": 1,
-      "path": "results/figures/ps13_3d_baseline.png"
-    },
-    "3d_optimized_peak": {
-      "ok": true,
-      "title": "staged_3d_template.spp - Tecnomatix Plant Simulation 13 - [.Models.CampusLift.BuildingFrame]",
-      "size": [
-        3200,
-        1904
-      ],
-      "res": 1,
-      "path": "results/figures/ps13_3d_optimized.png"
-    }
-  }
+  "screenshots": {}
 }

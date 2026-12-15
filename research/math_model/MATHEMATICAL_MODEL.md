@@ -287,7 +287,7 @@ $$\Phi(t) = \Big(\underbrace{H_{\text{win}}(t)}_{\text{有序表}},\ \underbrace
 
 ### M5.3 求解预算、$\varepsilon$ 松弛与可行性保证
 
-- 单次求解时限 `time_limit_s = 0.25`（基准扫描档）→ 实测 3.001 / 3.986 / 4.822 / 6.143 / 11.334 / 17.523 ms（$\beta=0\dots4$，Pareto），SCIP 最优率 99.92%–98.55%，**远低于 250 ms 硬预算**。
+- 单次求解时限 `time_limit_s = 0.25`（基准扫描档）→ 实测 3.020 / 4.050 / 4.938 / 6.306 / 12.722 / 16.854 ms（$\beta=0\dots4$，Pareto），SCIP 最优率 99.89%–98.45%，**远低于 250 ms 硬预算**。
 - **$\varepsilon$ 松弛**：`max_w_cap` 非空且 SCIP 返回不可行时，控制器**干净地**以 `max_w_cap=None` 重解并 `relaxation_count += 1`，即
   $$\pi_\varepsilon(o_t) = \begin{cases}\textsc{mip}(H_{\text{win}}, \mathbf{c}; W_{\max}\le\varepsilon, u=0), & \text{若可行}\\ \textsc{mip}(H_{\text{win}}, \mathbf{c}; \text{无 }\varepsilon), & \text{否则（松弛计数）}\end{cases}$$
 - **超时兜底**：极端情况下无 primal 解或全空指派，按
@@ -346,7 +346,7 @@ $$r(s_t,a_t,s_{t+1}) = -\Big[\underbrace{\sum_{h\in H(t)}(t_{t+1}-t_t)\,\text{ag
 | M2 FSM + M3 | `src/elevator_sim/simulator.py` | `DormElevatorSimulator.run`, `next_stop_for_car`, `dispatch_core`, `build_obs`, `schedule_car_if_ready`, `_q_touch` | `results/baseline/baseline_summary.json`, `results/baseline/sensitivity_ablation.json` |
 | M2 SimTalk 对照 | `plant_simulation/build_campus_lift.py` | `build_simtalk_init`, `build_simtalk_methods`（`CLOnArrival`/`CLDispatch`/`CLOnCarArrive`） | `plant_simulation/models/{baseline,optimized}.spp` |
 | M4 | `src/optimization/mip_exact.py` | `_evaluate_car_subset`, `build_feasible_routes`, `solve_mip_exact`, `solve_brute_force`, `run_validation` | `results/optimization/mip_exact_validation.json` |
-| M4 理想下界 | `src/optimization/offline_reference.py` | `_serve_car_route`, `solve_offline_exact_small`, `run_reference` | `results/optimization/offline_reference.json` |
+| M4 理想全知参考（非认证下界） | `src/optimization/offline_reference.py` | `_serve_car_route`, `solve_offline_exact_small`, `run_reference` | `results/optimization/offline_reference.json` |
 | M5 | `src/optimization/mip_rolling.py` | `MIPRollingPolicy.decide`, `_state_key`, `_solve`, `stats` | `results/optimization/pareto_frontier.json` |
 | M5 基线组 | `src/policies/baselines.py`, `src/policies/mpc_policy.py` | `ETAPolicy`, `CollectivePolicy`, `PredictiveRulePolicy`, `FairnessPredictiveMPCPolicy` | `results/baseline/baseline_summary.json` |
 | M6 | （模型定义，DRL 实现） | `build_obs`（$\Omega_{\text{tier}}$）、`MIPRollingPolicy.decide`（$\mathcal{A}$ 的贪心/精确投影） | — |
@@ -363,6 +363,6 @@ $$r(s_t,a_t,s_{t+1}) = -\Big[\underbrace{\sum_{h\in H(t)}(t_{t+1}-t_t)\,\text{ag
 2. **不得混淆代理与能量**：`total_floors_traveled`、`total_stops` 是**机械行程代理**，不做 kWh 当量换算。
 3. **不得对常规两按钮梯假设 DCS**：M4 的决策对象是外呼，不是乘客目的地指派。
 4. **不得在在线策略中读取隐藏队列/未来到达**：$\Omega_{\text{tier}}$ 是硬约束，由 `test_information_tier_isolation` 守护。
-5. **不得把理想离线全知界当在线基线**：`offline_reference.py` 输出的 `offline_ideal` 仅为 Value-of-Information 上界参考（见 `EXACT_OPTIMIZATION.md` §5）。
+5. **不得把理想离线全知界当在线基线**：`offline_reference.py` 输出的 `offline_ideal` 仅为固定规则下的 Value-of-Information 全知参考（`certified_mathematical_lower_bound = false`，见 `EXACT_OPTIMIZATION.md` §5）；可解析证明的宽松下界是 `naive_release_lower_bound`。
 
-> 后续深入文档：记号与参数全表 → `NOTATION_AND_PARAMETERS.md`；假设与边界 → `MODEL_ASSUMPTIONS.md`；M4 与理想下界 → `EXACT_OPTIMIZATION.md`；M5 → `ROLLING_OPTIMIZATION.md`；多目标 → `MULTIOBJECTIVE_ANALYSIS.md`；验证校验 → `SOLVER_VALIDATION.md`。
+> 后续深入文档：记号与参数全表 → `NOTATION_AND_PARAMETERS.md`；假设与边界 → `MODEL_ASSUMPTIONS.md`；M4 与理想全知参考 → `EXACT_OPTIMIZATION.md`；M5 → `ROLLING_OPTIMIZATION.md`；多目标 → `MULTIOBJECTIVE_ANALYSIS.md`；验证校验 → `SOLVER_VALIDATION.md`；数据溯源与现场校准 → `../REALITY_CALIBRATION.md`。

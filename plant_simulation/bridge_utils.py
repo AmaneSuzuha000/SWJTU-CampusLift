@@ -61,7 +61,7 @@ class ProcessSnapshot:
 
 
 class SessionIsolationError(RuntimeError):
-    """Raised when exclusive COM session ownership cannot be guaranteed."""
+    """Raised when a dedicated, owned COM session cannot be guaranteed."""
 
 
 def list_plantsim_processes() -> list[ProcessSnapshot]:
@@ -103,11 +103,13 @@ def verify_new_owned_process(
     after: list[ProcessSnapshot],
     expected_exe_substr: str = "PlantSimulation13.exe",
 ) -> ProcessSnapshot:
-    if before:
-        raise SessionIsolationError(
-            f"Refusing COM launch: {len(before)} existing PlantSimulation process(es) detected: "
-            f"{[p.pid for p in before]}"
-        )
+    """Verify that ``DispatchEx`` spawned exactly one new owned process.
+
+    An interactive Plant Simulation GUI may already be open. ``DispatchEx``
+    creates a separate hidden instance, so pre-existing PIDs are left untouched;
+    we only require that exactly one new PlantSimulation process appeared and
+    that we track that process as the automation-owned instance.
+    """
     before_pids = {p.pid for p in before}
     spawned = [p for p in after if p.pid not in before_pids]
     if len(spawned) != 1:
@@ -143,11 +145,6 @@ def make_isolated_win32_backend(
 
         def _acquire_app(self, win32_client: Any) -> tuple[Any, bool]:
             before = process_lister()
-            if before:
-                raise SessionIsolationError(
-                    f"Existing PlantSimulation session(s) active (PIDs {[p.pid for p in before]}); "
-                    "aborting before COM dispatch to protect user sessions."
-                )
             launcher = dispatch_ex_fn if dispatch_ex_fn is not None else win32_client.DispatchEx
             app = launcher(self._prog_id)
             after = process_lister()

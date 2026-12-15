@@ -1,24 +1,358 @@
 {
-  "provenance": "Plant Simulation 13.0.0.839 <-> SCIP 6.2.1 COM 表交换闭环联动（30 人次 middle 双梯早高峰脉冲）",
-  "n_trips": 30,
-  "step_s": 10.0,
-  "decision_epochs_with_calls": 18,
-  "scip_solves": 18,
-  "scip_optimal_count": 18,
-  "scip_optimal_rate": 1.0,
-  "scip_mean_solve_ms": 5.665,
-  "feasibility_checks_passed": 18,
+  "provenance": "Plant Simulation 13.0.0.839 <-> SCIP 6.2.1 COM closed-loop on full morning_peak trajectories (3 cars, 2 cores, capacity=9, 5 seed(s), fixed 10s grid)",
+  "protocol": {
+    "scenario": "morning_peak",
+    "horizon_s": 3300.0,
+    "cutoff_policy": "drain",
+    "capacity": 9,
+    "seeds": [
+      1000,
+      1001,
+      1002,
+      1003,
+      1004
+    ],
+    "step_s": 10.0,
+    "middle_core_solver": "SCIP solve_mip_exact via pyscipopt",
+    "alpha": 1.0,
+    "beta": 1.0,
+    "gamma": 0.05,
+    "max_calls_per_car": 3,
+    "window_size": 5,
+    "time_limit_s": 0.25,
+    "causal_forecast": "make_causal_forecast_fn('morning_peak')",
+    "assignment_interface": "CLMipAssign(Core, CarID, Floor, Dir) + CLCars[13,ci] preposition",
+    "grid_note": "Fixed 10 s external control grid (COM read-solve-write); decisions between grid points are frozen until next grid."
+  },
+  "n_seeds": 5,
+  "n_trips_total": 2496,
+  "control_grid_epochs": 1646,
+  "decision_epochs_with_calls": 1183,
+  "scip_solves": 1022,
+  "scip_optimal_count": 1018,
+  "scip_optimal_rate": 0.9961,
+  "scip_mean_solve_ms": 6.296,
+  "scip_p95_solve_ms": 12.516,
+  "scip_max_solve_ms": 79.17,
+  "feasibility_checks_passed": 1021,
+  "fallback_count": 3,
+  "cache_hits": 0,
   "ps13_b1_eta_i0": {
-    "mean_wait_s": 44.23,
-    "worst_floor_s": 152.95,
-    "n_completed": 30,
-    "conservation_ok": true
+    "mean_wait_s": 161.06,
+    "mean_wait_5f_s": 177.35,
+    "worst_floor_mean_wait_s": 476.2,
+    "mean_bypasses_5f": 119.4,
+    "n_completed": 2496,
+    "all_conservation_ok": true
   },
   "ps13_scip_closed_loop": {
-    "mean_wait_s": 37.78,
-    "worst_floor_s": 94.82,
-    "n_completed": 30,
-    "conservation_ok": true
+    "mean_wait_s": 93.16,
+    "mean_wait_5f_s": 92.8,
+    "worst_floor_mean_wait_s": 215.74,
+    "mean_bypasses_5f": 42.2,
+    "n_completed": 2496,
+    "all_conservation_ok": true
   },
-  "wait_reduction_pct": 14.59
+  "python_mip_rolling_event_driven": {
+    "mean_wait_s": 93.54,
+    "mean_wait_5f_s": 99.22,
+    "worst_floor_mean_wait_s": 225.29,
+    "mean_bypasses_5f": 47.2,
+    "n_completed": 2496,
+    "all_conservation_ok": true
+  },
+  "wait_reduction_pct_vs_ps13_b1": 42.16,
+  "wall_time_s": 359.79,
+  "per_seed": [
+    {
+      "seed": 1000,
+      "n_trips": 499,
+      "ps13_b1": {
+        "mean_wait_s": 158.67685631262572,
+        "mean_wait_5f_s": 98.21449333333412,
+        "worst_floor_wait_s": 431.51970624999984,
+        "bypasses_5f": 31,
+        "n_completed": 499,
+        "conservation_ok": true
+      },
+      "python_b1_mean_wait_s": 158.68,
+      "ps13_scip_closed_loop": {
+        "mean_wait_s": 105.12393206413009,
+        "mean_wait_5f_s": 83.1927133333351,
+        "worst_floor_wait_s": 275.2336500000016,
+        "bypasses_5f": 23,
+        "n_completed": 499,
+        "conservation_ok": true,
+        "final_sim_time_s": 3270.0
+      },
+      "python_mip_rolling_event_driven": {
+        "mean_wait_s": 97.59,
+        "mean_wait_5f_s": 91.43,
+        "worst_floor_wait_s": 277.93,
+        "bypasses_5f": 29,
+        "n_completed": 499,
+        "conservation_ok": true,
+        "scip": {
+          "decision_count": 695,
+          "total_solves": 695,
+          "optimal_count": 692,
+          "timelimit_count": 3,
+          "relaxation_count": 0,
+          "fallback_count": 0,
+          "eps_strict_feasible_rate": 1.0,
+          "scip_optimal_rate": 0.9957,
+          "scip_mean_solve_ms": 7.045,
+          "scip_p95_solve_ms": 12.383,
+          "scip_max_solve_ms": 55.11,
+          "max_gap": 1716.783657,
+          "mean_gap": 4.279328,
+          "max_w_cap": null
+        }
+      },
+      "telemetry": {
+        "control_grid_epochs": 327,
+        "decision_epochs_with_calls": 239,
+        "scip_solves": 197,
+        "scip_optimal_count": 197,
+        "scip_optimal_rate": 1.0,
+        "feasibility_checks_passed": 197,
+        "fallback_count": 0,
+        "cache_hits": 0,
+        "mean_solve_ms": 7.044,
+        "wall_time_s": 67.25
+      }
+    },
+    {
+      "seed": 1001,
+      "n_trips": 468,
+      "ps13_b1": {
+        "mean_wait_s": 121.13208440171023,
+        "mean_wait_5f_s": 152.13043250000095,
+        "worst_floor_wait_s": 499.6182727272735,
+        "bypasses_5f": 96,
+        "n_completed": 468,
+        "conservation_ok": true
+      },
+      "python_b1_mean_wait_s": 121.13,
+      "ps13_scip_closed_loop": {
+        "mean_wait_s": 71.21272521367631,
+        "mean_wait_5f_s": 72.20018500000103,
+        "worst_floor_wait_s": 140.98520681818252,
+        "bypasses_5f": 30,
+        "n_completed": 468,
+        "conservation_ok": true,
+        "final_sim_time_s": 3310.0
+      },
+      "python_mip_rolling_event_driven": {
+        "mean_wait_s": 63.99,
+        "mean_wait_5f_s": 47.47,
+        "worst_floor_wait_s": 216.45,
+        "bypasses_5f": 17,
+        "n_completed": 468,
+        "conservation_ok": true,
+        "scip": {
+          "decision_count": 735,
+          "total_solves": 735,
+          "optimal_count": 732,
+          "timelimit_count": 3,
+          "relaxation_count": 0,
+          "fallback_count": 1,
+          "eps_strict_feasible_rate": 1.0,
+          "scip_optimal_rate": 0.9959,
+          "scip_mean_solve_ms": 5.886,
+          "scip_p95_solve_ms": 9.713,
+          "scip_max_solve_ms": 41.15,
+          "max_gap": 630.638982,
+          "mean_gap": 0.860206,
+          "max_w_cap": null
+        }
+      },
+      "telemetry": {
+        "control_grid_epochs": 331,
+        "decision_epochs_with_calls": 248,
+        "scip_solves": 221,
+        "scip_optimal_count": 220,
+        "scip_optimal_rate": 0.9955,
+        "feasibility_checks_passed": 220,
+        "fallback_count": 1,
+        "cache_hits": 0,
+        "mean_solve_ms": 6.019,
+        "wall_time_s": 65.42
+      }
+    },
+    {
+      "seed": 1002,
+      "n_trips": 532,
+      "ps13_b1": {
+        "mean_wait_s": 211.08802556391007,
+        "mean_wait_5f_s": 243.15630600000034,
+        "worst_floor_wait_s": 577.8688404255304,
+        "bypasses_5f": 162,
+        "n_completed": 532,
+        "conservation_ok": true
+      },
+      "python_b1_mean_wait_s": 211.09,
+      "ps13_scip_closed_loop": {
+        "mean_wait_s": 118.24787368421224,
+        "mean_wait_5f_s": 140.5018300000018,
+        "worst_floor_wait_s": 259.05054042553303,
+        "bypasses_5f": 78,
+        "n_completed": 532,
+        "conservation_ok": true,
+        "final_sim_time_s": 3330.0
+      },
+      "python_mip_rolling_event_driven": {
+        "mean_wait_s": 130.63,
+        "mean_wait_5f_s": 181.93,
+        "worst_floor_wait_s": 258.47,
+        "bypasses_5f": 87,
+        "n_completed": 532,
+        "conservation_ok": true,
+        "scip": {
+          "decision_count": 798,
+          "total_solves": 798,
+          "optimal_count": 793,
+          "timelimit_count": 5,
+          "relaxation_count": 0,
+          "fallback_count": 6,
+          "eps_strict_feasible_rate": 1.0,
+          "scip_optimal_rate": 0.9937,
+          "scip_mean_solve_ms": 6.776,
+          "scip_p95_solve_ms": 13.561,
+          "scip_max_solve_ms": 41.41,
+          "max_gap": 1359.638358,
+          "mean_gap": 1.708536,
+          "max_w_cap": null
+        }
+      },
+      "telemetry": {
+        "control_grid_epochs": 333,
+        "decision_epochs_with_calls": 236,
+        "scip_solves": 204,
+        "scip_optimal_count": 203,
+        "scip_optimal_rate": 0.9951,
+        "feasibility_checks_passed": 204,
+        "fallback_count": 0,
+        "cache_hits": 0,
+        "mean_solve_ms": 6.077,
+        "wall_time_s": 81.28
+      }
+    },
+    {
+      "seed": 1003,
+      "n_trips": 503,
+      "ps13_b1": {
+        "mean_wait_s": 152.10419463220785,
+        "mean_wait_5f_s": 123.61230000000187,
+        "worst_floor_wait_s": 490.61757999999975,
+        "bypasses_5f": 60,
+        "n_completed": 503,
+        "conservation_ok": true
+      },
+      "python_b1_mean_wait_s": 152.1,
+      "ps13_scip_closed_loop": {
+        "mean_wait_s": 84.60500139165141,
+        "mean_wait_5f_s": 89.75240212766093,
+        "worst_floor_wait_s": 187.71670000000088,
+        "bypasses_5f": 35,
+        "n_completed": 503,
+        "conservation_ok": true,
+        "final_sim_time_s": 3300.0
+      },
+      "python_mip_rolling_event_driven": {
+        "mean_wait_s": 80.24,
+        "mean_wait_5f_s": 78.47,
+        "worst_floor_wait_s": 161.89,
+        "bypasses_5f": 38,
+        "n_completed": 503,
+        "conservation_ok": true,
+        "scip": {
+          "decision_count": 737,
+          "total_solves": 737,
+          "optimal_count": 734,
+          "timelimit_count": 3,
+          "relaxation_count": 0,
+          "fallback_count": 0,
+          "eps_strict_feasible_rate": 1.0,
+          "scip_optimal_rate": 0.9959,
+          "scip_mean_solve_ms": 6.433,
+          "scip_p95_solve_ms": 11.968,
+          "scip_max_solve_ms": 34.67,
+          "max_gap": 587.079472,
+          "mean_gap": 0.798494,
+          "max_w_cap": null
+        }
+      },
+      "telemetry": {
+        "control_grid_epochs": 330,
+        "decision_epochs_with_calls": 222,
+        "scip_solves": 203,
+        "scip_optimal_count": 201,
+        "scip_optimal_rate": 0.9901,
+        "feasibility_checks_passed": 203,
+        "fallback_count": 0,
+        "cache_hits": 0,
+        "mean_solve_ms": 6.677,
+        "wall_time_s": 76.22
+      }
+    },
+    {
+      "seed": 1004,
+      "n_trips": 494,
+      "ps13_b1": {
+        "mean_wait_s": 162.31931518218738,
+        "mean_wait_5f_s": 269.63950000000216,
+        "worst_floor_wait_s": 381.3519000000011,
+        "bypasses_5f": 248,
+        "n_completed": 494,
+        "conservation_ok": true
+      },
+      "python_b1_mean_wait_s": 162.32,
+      "ps13_scip_closed_loop": {
+        "mean_wait_s": 86.59218582996097,
+        "mean_wait_5f_s": 78.35277884615554,
+        "worst_floor_wait_s": 215.69130000000166,
+        "bypasses_5f": 45,
+        "n_completed": 494,
+        "conservation_ok": true,
+        "final_sim_time_s": 3250.0
+      },
+      "python_mip_rolling_event_driven": {
+        "mean_wait_s": 95.25,
+        "mean_wait_5f_s": 96.8,
+        "worst_floor_wait_s": 211.72,
+        "bypasses_5f": 65,
+        "n_completed": 494,
+        "conservation_ok": true,
+        "scip": {
+          "decision_count": 681,
+          "total_solves": 681,
+          "optimal_count": 680,
+          "timelimit_count": 1,
+          "relaxation_count": 0,
+          "fallback_count": 4,
+          "eps_strict_feasible_rate": 1.0,
+          "scip_optimal_rate": 0.9985,
+          "scip_mean_solve_ms": 6.786,
+          "scip_p95_solve_ms": 13.71,
+          "scip_max_solve_ms": 35.71,
+          "max_gap": 765.280796,
+          "mean_gap": 1.12376,
+          "max_w_cap": null
+        }
+      },
+      "telemetry": {
+        "control_grid_epochs": 325,
+        "decision_epochs_with_calls": 238,
+        "scip_solves": 197,
+        "scip_optimal_count": 197,
+        "scip_optimal_rate": 1.0,
+        "feasibility_checks_passed": 197,
+        "fallback_count": 2,
+        "cache_hits": 0,
+        "mean_solve_ms": 5.693,
+        "wall_time_s": 69.61
+      }
+    }
+  ]
 }

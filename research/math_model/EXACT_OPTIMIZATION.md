@@ -1,6 +1,6 @@
-# M4 精确优化（MIP-Exact）与小规模理想离线全知参考界
+# M4 精确优化（MIP-Exact）与小规模理想离线全知参考（非认证下界）
 
-> **对应实现**：`src/optimization/mip_exact.py`（MILP + 独立穷举验证器）、`src/optimization/offline_reference.py`（理想全知下界）。
+> **对应实现**：`src/optimization/mip_exact.py`（MILP + 归属枚举验证器）、`src/optimization/offline_reference.py`（理想全知参考，非认证下界）。
 > **输出文件**：`results/optimization/mip_exact_validation.json`（6 用例）、`results/optimization/offline_reference.json`（6 实例 VoI）。
 > **记号**：$H$ 激活外呼集（$m=|H|$），$\mathcal{E}$ 轿厢集，$\mathcal{R}_e$ 可行方案集，$\text{age}_h$ 外呼已按压时长。
 
@@ -14,7 +14,7 @@ $$\text{s.t.}\quad \underbrace{\sum_{r\in\mathcal{R}_e}z_{er}=1}_{\text{(C1) 每
 
 $$z_{er},u_h\in\{0,1\},\quad W_{\max}\ge0,\quad \overline{w}_h=\text{age}_h+w_{er,h},\quad \text{tc}_{er}=\text{travel\_cost\_s}(e,r).$$
 
-**「精确」的三重含义**：① 可行方案集 $\mathcal{R}_e$ 由**解析 FSM** 精确枚举（无采样、无近似派梯）；② 子问题由 SCIP 6.2.1（`pyscipopt`）求解到 `gap = 0.0`，且与**完全独立的穷举求解器**逐用例对齐；③ 每次求解后执行**独立约束违反校验**（非硬编码 0），输出 `max_cons_violation`。
+**「精确」的准确含义与边界（必须连同范围引用）**：① 可行方案集 $\mathcal{R}_e$ 由**解析方向性扫掠 FSM** 枚举外呼子集生成（每子集一条规范扫掠路线，**不枚举同一子集的所有服务顺序排列**）；② 在给定方案集上，集合划分子问题由 SCIP 6.2.1（`pyscipopt`）求解到 `gap = 0.0`，且与**不调用求解库的归属枚举**逐用例对齐；③ 每次求解后执行**独立约束违反校验**（非硬编码 0），输出 `max_cons_violation`。因此“精确”指 **集合划分 MILP 建模与归属枚举的一致最优性**，不是对所有任意内选服务策略的全局最优证明；方案物理语义由方向性扫掠/内选承诺探针与双仿真器交叉验证约束。
 
 ---
 
@@ -79,7 +79,7 @@ _evaluate_car_subset(car, S, cfg):
 
 **为什么「单内选清空」是必须的**：若 9 名乘客同去 1F 而模型在 1F 只下 $\text{round}(9/1)=9$——看似等价，但当 $D=\{1\}$ 且 $L=9$ 时若残留人数不清零，该梯在 1F 将被误判为「仍载 8 人」，从而永远无法折返接单，导致 $\mathcal{R}_e$ 出现**虚假不可行**。用例 5 正是该修正的回归探针。
 
-**代理目的层**（`proxy_dest`）：电梯模型在外呼级决策，但轿厢必须知道「这一程大概去哪」以确定方向锁。下行外呼取 1F（宿舍下行潮汐的真实终点），上行外呼取 $\min(N_f, f+4)$（上行 4 层以内的保守估计）。这是 M4 在常规两按钮梯（无 DCS）语义下的**唯一必要代理**，且它只影响 `travel_cost_s` 与方向锁，不影响 `wait_by_call` 的排序逻辑。
+**代理目的层**（`proxy_dest`）：电梯模型在外呼级决策，但轿厢必须知道「这一程大概去哪」以确定方向锁。下行外呼取 1F（宿舍下行潮汐的真实终点），上行外呼取 $\min(N_f, f+4)$（上行 4 层以内的保守估计）。这是 M4 在常规两按钮梯（无 DCS）语义下的**必要代理**。必须诚实指出：代理不仅影响 `travel_cost_s` 与方向锁，也会通过**下客时刻、驻留时间与容量释放**影响后续呼叫的 `wait_by_call`。定量审计（`src/optimization/proxy_audit.py` → `results/optimization/proxy_wait_audit.json`）给出一个混合方向反例：1F 空梯面对 `(1F,↑)` 与 `(8F,↓)` 时，代理模型把上行乘客在 5F 放下的假设给出 8F 等待 **30.525 s**，而乘客级 DES 实际送该乘客至 12F 后得到 8F 等待 **45.530 s**（差 **15.005 s**）。因此 M4/M5 的 `w_{er,h}` 是**路线级代理等待**而非逐乘客精确轨迹；在线滚动重规划与 PS13 原生离散事件执行共同承担真实执行语义。
 
 **不可行判定**：若 `guard` 耗尽（上限 64 次停靠）或循环结束后 `remaining ≠ ∅`，则该子集**单趟不可行**（真实容量/几何原因），返回 `None` 并从 $\mathcal{R}_e$ 中剔除。
 
@@ -99,7 +99,7 @@ $$|\mathcal{R}_e| \;\le\; \sum_{k=0}^{K_{\max}}\binom{m}{k},\qquad K_{\max}=\beg
 | **M5 在线（窗口 top-5）** | 5 | **3** | $\sum_{k\le3}\binom5k=1+5+10+10=26$ | **52** | — |
 | M5 若窗口取满 7 | 7 | 3 | $\sum_{k\le3}\binom7k=64$ | 128 | — |
 
-⇒ **在线窗口将每梯方案数硬截断在 26 条**，MILP 规模恒为 ≤52 个 $z$ 变量 + 5 个 $u$ + 1 个 $W_{\max}$ = **58 个变量**。这是 `3.0–17.5 ms` 求解实测的根本原因：问题不是「NP-hard 难」，而是「规模被窗口物理约束住」。
+⇒ **在线窗口将每梯方案数硬截断在 26 条**，MILP 规模恒为 ≤52 个 $z$ 变量 + 5 个 $u$ + 1 个 $W_{\max}$ = **58 个变量**。这是 `3.0–16.9 ms` 求解实测的根本原因：问题不是「NP-hard 难」，而是「规模被窗口物理约束住」。
 
 ### 3.2 与独立穷举的对比（`solve_brute_force`）
 
@@ -117,7 +117,7 @@ $$\text{搜索空间}= \begin{cases}(|\mathcal{E}|+1)^{m}, & \text{无 }\varepsi
 | 6（$\varepsilon=30$ s，全覆盖） | 2 | $2^2=4$ | **2** | 仅 2 个指派满足 $W_{\max}\le30$ |
 | 6（$\varepsilon=5$ s 探测） | 2 | $2^2=4$ | **0** | 与 SCIP `infeasible` **一致** |
 
-穷举器的独立性体现在：**不建模型、不调用任何 LP/MIP 库**，直接对每个归属调用同一个 `_evaluate_car_subset` 并按同一目标函数比较。因此它与 SCIP 的一致（6/6 用例 `abs_obj_diff = 0.0`）是**求解器无关**的正确性证据，而非自我循环验证。
+穷举器的独立性体现在：**不建模型、不调用任何 LP/MIP 库**，直接对每个归属调用同一个 `_evaluate_car_subset` 并按同一目标函数比较。因此它与 SCIP 的一致（6/6 用例 `abs_obj_diff = 0.0`）是**求解器无关的 MILP 建模正确性证据**（覆盖约束、唯一性、线性化、ε 约束），但**不是对路由物理评估器的独立验证**——两者共享 `_evaluate_car_subset`。路由物理语义另由 §2.3 的解析探针、§3 的守恒/积分不变量以及 Python DES ↔ Plant Simulation 13 交叉验证约束；代理模型与真实乘客级 DES 的差异见 §2.2 与 `proxy_wait_audit.json`。
 
 ---
 
@@ -169,16 +169,18 @@ $$J = 1\times51.225 + 0.5\times25.0 + 0.05\times70.625 = 51.225+12.500+3.53125 =
 
 ---
 
-## 5. 理想离线全知参考界（`offline_reference.py`）
+## 5. 理想离线全知参考（`offline_reference.py`）
 
 > ### ⚠️ IDEAL OFFLINE OMNISCIENT REFERENCE ONLY — **非因果（non-causal）；NOT a fair online baseline**
 >
 > 该模块**同时**拥有：① 全部未来乘客的到达时刻与目的地；② 任意轿厢–乘客分配；③ 任意接客顺序。任何在线策略（只读 `I0/I1/I2`、必须因果地逐步决策）**不可能**达到该值。
-> **唯一合法用途**：量化 **Value of Information (VoI) / 最优性间隙** ——
+> **唯一合法用途**：量化 **Value of Information (VoI) / 经验最优性间隙** ——
 > $$\text{VoI}(\pi) = \overline{w}^{\text{online}}_{\pi} - \overline{w}^{\text{ideal}}_{\text{offline}}\quad[\text{s}].$$
 > **禁止**：把 `offline_ideal` 填入「在线策略对比表」或据此宣称「在线策略劣于基线」。
+>
+> **严格性边界（本次审计修正）**：该参考穷举全部 $2^n$ 个两梯分配与每部轿厢全部 $|S|!$ 个接客顺序，但在给定接客顺序后采用**固定乘客级运行规则**（满载先送最近内选目的地；前往下一接客层途中顺路先下最近内选乘客）。它**不是对所有物理可行运行图（例如任意穿插下客策略）的严格数学下界认证**，`offline_reference.json` 显式记录 `certified_mathematical_lower_bound = false`。可解析证明的宽松下界是 `naive_release_lower_bound`；`offline_ideal` 仅作为全知参考，在 6 个小实例上实测均不劣于在线策略（6/6）。
 
-### 5.1 精确穷举的有序划分数学
+### 5.1 全知参考的穷举搜索数学（分配 × 接客顺序）
 
 问题：2 部 `middle` 轿厢、$n$ 名乘客、容量 $C_e=9$、初始 `start_floors=(1,1)`、释放时间 $a_p$（到达电梯厅前不得被接走）均严格尊重。
 
@@ -200,7 +202,7 @@ $$\text{方案评估次数} = \sum_{k=0}^{n}\binom{n}{k}k! \;\le\; \mathrm{round
 
 $n>8$ 时**显式抛错**（`MAX_EXHAUSTIVE_TRIPS=8`）而非静默返回乐观的伪下界——这是「不许把启发式冒充下界」的工程纪律。
 
-**平凡下界对照**：`naive_release_lower_bound` 忽略容量与排队耦合，取 $\overline{w}^{\text{LB}} = \frac1n\sum_p\max(0, \min_e T_{\text{move}}(f^{0}_e,p.\text{origin}) - a_p)$；它恒 $\le W^\star$，用于确认穷举结果没被算“飞”（6 实例实测：LB 0.9725 / 0.0 / 1.1971 / 0.2364 / 1.3406 / 0.6031，均 $\le$ 对应 `offline_ideal`）。
+**平凡下界对照**：`naive_release_lower_bound` 忽略容量与排队耦合，取 $\overline{w}^{\text{LB}} = \frac1n\sum_p\max(0, \min_e T_{\text{move}}(f^{0}_e,p.\text{origin}) - a_p)$；该式可从运动学直接证明为任意策略等待的宽松下界（任何轿厢从初始楼层到该层不可能快于纯移动时间）。它用于确认全知参考没有被算“飞”（6 实例实测：LB 0.9725 / 0.0 / 1.1971 / 0.2364 / 1.3406 / 0.6031，均 $\le$ 对应 `offline_ideal`）。
 
 ### 5.2 实例生成与在线对照协议
 
@@ -226,7 +228,7 @@ $n>8$ 时**显式抛错**（`MAX_EXHAUSTIVE_TRIPS=8`）而非静默返回乐观�
 
 1. **VoI 是信息价值，不是策略缺陷评分**。理想界知道未来 60 s 内每个乘客的到达与去向，可提前把轿厢park在**恰好**正确的楼层——这在物理上不可能预先知道。故 `MIP-Rolling` 的 VoI = **12.688 s** 只说明「这批小规模实例上，未来信息的边际价值约 12.7 s」，**不**说明 MIP-Rolling 差。
 2. **禁止用相对间隙（`relative_gap_pct`）做排名**：当 `offline_ideal` 接近 0（`n6_seed2001` 的 0.0、`n7_seed2101` 的 0.2364）时相对值爆炸（如 6828.93%、847.41%），完全由分母主导，无统计意义；一律以**绝对秒数 VoI** 表述。
-3. **`MIP-Rolling` 在小规模实例上的行为可解释**：其在线解 `14.37 s` 与 `B1_ETA_I0` 的 `12.72 s` 同量级（甚至更差一点），因为小规模实例只有 1–2 个外呼同时激活、$n\le8$，MIP 的滚动窗口几乎退化为「按老化排序的贪心」，且预置规则（§M5.4）在只有 middle 双梯、无潮汐（`β=0`、`γ=0.05`）时会引入额外空驶。**真正的优势区间是 3300 s 全尺度早高峰**（见 `ROLLING_OPTIMIZATION.md`：均值由 155.56 s 降至 89.6–91.5 s），因为只有在持续高负载下「多梯外呼级协同规划」才对 $W_{\max}$ 和 5F 焦点层产生结构性改善。
+3. **`MIP-Rolling` 在小规模实例上的行为可解释**：其在线解 `14.37 s` 与 `B1_ETA_I0` 的 `12.72 s` 同量级（甚至更差一点），因为小规模实例只有 1–2 个外呼同时激活、$n\le8$，MIP 的滚动窗口几乎退化为「按老化排序的贪心」，且预置规则（§M5.4）在只有 middle 双梯、无潮汐（`β=0`、`γ=0.05`）时会引入额外空驶。**真正的优势区间是 3300 s 全尺度早高峰**（见 `ROLLING_OPTIMIZATION.md`：同种子均值由 152.92 s 降至 89.95–91.94 s），因为只有在持续高负载下「多梯外呼级协同规划」才对 $W_{\max}$ 和 5F 焦点层产生结构性改善。
 4. **`MIP-Rolling` 在这 6 个小实例上的求解也是全最优**：合计 `total_solves = 81`（14+10+14+15+13+15），`optimal_count = 81`，`relaxation_count = 0`，`timelimit_count = 0`，`max_gap = 0.0`；单实例均值求解耗时 1.93–2.414 ms。
 
 ---
@@ -236,8 +238,8 @@ $n>8$ 时**显式抛错**（`MAX_EXHAUSTIVE_TRIPS=8`）而非静默返回乐观�
 | 维度 | 结论 | 证据 |
 |---|---|---|
 | 物理一致性 | 方向性扫掠、内选承诺、单点清空三条硬语义与 `simulator.py` 及 SimTalk 一致 | 用例 4/5 数值探针；§4.4 手算 |
-| 求解精确性 | 6/6 用例 `gap = 0.0000`、`abs_obj_diff = 0.0`（与独立穷举一致） | `mip_exact_validation.json` |
+| 求解精确性 | 6/6 用例 `gap = 0.0000`、`abs_obj_diff = 0.0`（集合划分 MILP 与归属枚举一致；共享路由评估器） | `mip_exact_validation.json` + §2.2 代理审计 |
 | 约束正确性 | 6/6 用例 `max_cons_violation = 0.000e+00` | 同上（独立校验，非硬编码） |
 | $\varepsilon$-约束 | 可行（$\varepsilon=30$ s，`feasible_count=2`）与不可行（$\varepsilon=5$ s，`feasible_count=0`）双侧一致 | 用例 6 + 用例 6 `eps_infeasible_probe` |
 | 规模可解性 | 在线窗口 58 变量；验证档单次求解 2.36–5.6 ms | `solve_time_s` |
-| 理想下界纪律 | `non_causal=true`、`fair_online_baseline=false`、`exhaustive=true`、$n>8$ 抛错 | `offline_reference.json` |
+| 理想参考纪律 | `non_causal=true`、`fair_online_baseline=false`、`certified_mathematical_lower_bound=false`、$n>8$ 抛错；`naive_release_lower_bound` 为可解析证明的宽松下界 | `offline_reference.json` |

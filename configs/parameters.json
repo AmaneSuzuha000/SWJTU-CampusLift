@@ -58,8 +58,15 @@
   },
   "simulation": {
     "default_seeds": [1000, 1019],
+    "sealed_confirmation_seeds": [8000, 8019],
     "fairness_low_mid_floors": [2, 3, 4, 5, 6],
     "fairness_high_floors": [7, 8, 9, 10, 11, 12],
     "focal_floor": 5
+  },
+  "calibration_status": {
+    "quantitative_field_measurement_available": false,
+    "summary": "Building geometry, capacity, kinematics, occupancy and demand priors are engineering estimates (EST) or proxies (PROXY/SYN); only qualitative dispatch-family observation is OBS.",
+    "audit_result": "results/baseline/data_provenance_check.json",
+    "notes": "research/REALITY_CALIBRATION.md"
   }
 }

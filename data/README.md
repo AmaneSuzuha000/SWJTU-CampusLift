@@ -11,6 +11,12 @@ This directory contains the aggregated and public datasets used by the simulator
 | `processed/dorm_to_academic_walk.csv` | Walking times from the north dormitory cluster to academic buildings and the library. | `PUB` |
 | `processed/dorm_tidal_summary.json` | Aggregated class-schedule wave shares and walking-time summaries computed from 3,866 course sections (zero PII). | `PUB` / `PROXY` |
 
+A local provenance audit ([data_provenance_check.json](../results/baseline/data_provenance_check.json)) records that recomputing the summary from the local raw export (3,866 rows, excluded from Git) reproduces the committed aggregate fields exactly. When the raw export is absent, `extract_tidal_summary()` uses the committed summary and the audit records `raw_absent_using_committed_summary`.
+
+## Calibration & Provenance Limits
+
+No quantitative field dataset (stopwatch wait times, nameplate capacity, measured kinematics, or anonymous occupancy counts) is included in this repository. Capacity, kinematics, occupancy, and demand priors are `EST`/`PROXY`/`SYN`; only qualitative dispatch behavior is `OBS`. See [REALITY_CALIBRATION.md](../research/REALITY_CALIBRATION.md) for the parameter-by-parameter status, sensitivity envelope, and minimal field-calibration protocol.
+
 ## Privacy and Raw Data
 
 Raw timetable exports are intentionally excluded from Git under `data/raw/`. They are optional for local parsing; `extract_tidal_summary()` automatically uses `processed/dorm_tidal_summary.json` when no raw export is present, so all experiments run offline from a fresh clone.

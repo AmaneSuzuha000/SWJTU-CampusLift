@@ -283,9 +283,13 @@ class DormElevatorSimulator:
             for c in core_cars.values():
                 schedule_car_if_ready(c, now_s)
 
+        def dispatch_all(now_s: float) -> None:
+            """Run the group dispatcher for all cores, mirroring SimTalk CLDispatch."""
+            for core_name in ("wing", "middle"):
+                dispatch_core(core_name, now_s)
+
         # 初始化预部署
-        for core_name in ("wing", "middle"):
-            dispatch_core(core_name, 0.0)
+        dispatch_all(0.0)
 
         while ev_heap:
             now_s, _, kind, payload = heapq.heappop(ev_heap)
@@ -302,7 +306,7 @@ class DormElevatorSimulator:
                 q.append(p)
                 _q_touch(now_s)
                 q_total += 1
-                dispatch_core(p.core, now_s)
+                dispatch_all(now_s)
 
             elif kind == "CAR_ARRIVE":
                 cid, floor = payload
@@ -397,7 +401,7 @@ class DormElevatorSimulator:
                 seq += 1
 
             elif kind == "CAR_READY":
-                dispatch_core(payload, now_s)
+                dispatch_all(now_s)
 
             last_event_time_s = now_s
 
