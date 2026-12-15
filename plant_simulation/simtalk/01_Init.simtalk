@@ -1,0 +1,123 @@
+: boolean
+is
+  v_r : integer;
+  v_cars : object;
+  v_wt : object;
+  v_ages : object;
+  v_log : object;
+  v_trips : object;
+  v_step : object;
+  v_par : object;
+  v_disp : object;
+  v_fin : object;
+  v_vis : object;
+  v_mask : integer;
+  v_dis : integer;
+  v_en : integer;
+  v_ci : integer;
+  v_cutoff : string;
+  v_hor : real;
+do
+  v_par := str_to_obj(".Models.CampusLift.GroupController.CLParams");
+  v_cars := str_to_obj(".Models.CampusLift.GroupController.CLCars");
+  v_wt := str_to_obj(".Models.CampusLift.GroupController.CLWaiting");
+  v_ages := str_to_obj(".Models.CampusLift.GroupController.CLCallAges");
+  v_log := str_to_obj(".Models.CampusLift.StatisticsCenter.CLLog");
+  v_trips := str_to_obj(".Models.CampusLift.DemandGenerator.CLTrips");
+  v_step := str_to_obj(".Models.CampusLift.DemandGenerator.CLOnArrival");
+  v_disp := str_to_obj(".Models.CampusLift.GroupController.CLDispatch");
+  v_fin := str_to_obj(".Models.CampusLift.GroupController.CLFinalize");
+  v_vis := str_to_obj(".Models.CampusLift.VisualizationCenter.CLUpdate3D");
+
+  v_dis := v_par[4, 1];
+  v_cutoff := v_par[5, 1];
+  v_hor := v_par[6, 1];
+  v_mask := v_par[9, 1];
+
+  while v_cars.yDim > 0 loop v_cars.cutRow(v_cars.yDim); end;
+  v_cars.ColumnIndex := true;
+  v_cars[1, 0] := "CarID"; v_cars.setDataType(1, "integer");
+  v_cars[2, 0] := "Core"; v_cars.setDataType(2, "string");
+  v_cars[3, 0] := "Floor"; v_cars.setDataType(3, "integer");
+  v_cars[4, 0] := "Dir"; v_cars.setDataType(4, "integer");
+  v_cars[5, 0] := "AvailS"; v_cars.setDataType(5, "real");
+  v_cars[6, 0] := "LoadPax"; v_cars.setDataType(6, "integer");
+  v_cars[7, 0] := "TargetF"; v_cars.setDataType(7, "integer");
+  v_cars[8, 0] := "NextTrip"; v_cars.setDataType(8, "integer");
+  v_cars[9, 0] := "Stops"; v_cars.setDataType(9, "integer");
+  v_cars[10, 0] := "FloorsMoved"; v_cars.setDataType(10, "integer");
+  v_cars[11, 0] := "Enabled"; v_cars.setDataType(11, "integer");
+  v_cars[12, 0] := "InTransit"; v_cars.setDataType(12, "integer");
+  v_cars[13, 0] := "PrepTarget"; v_cars.setDataType(13, "integer");
+
+  for v_ci := 1 to 3 loop
+    v_cars[1, v_ci] := v_ci - 1;
+    if v_ci = 1 then v_cars[2, v_ci] := "wing"; else v_cars[2, v_ci] := "middle"; end;
+    v_cars[3, v_ci] := 1;
+    v_cars[4, v_ci] := 0;
+    v_cars[5, v_ci] := 0.0;
+    v_cars[6, v_ci] := 0;
+    v_cars[7, v_ci] := 1;
+    v_cars[8, v_ci] := 0;
+    v_cars[9, v_ci] := 0;
+    v_cars[10, v_ci] := 0;
+    v_en := 1;
+    if v_dis = v_ci then v_en := 0; end;
+    if v_ci = 1 and (v_mask = 2 or v_mask = 4 or v_mask = 6 or v_mask = 0) then v_en := 0; end;
+    if v_ci = 2 and (v_mask = 1 or v_mask = 4 or v_mask = 5 or v_mask = 0) then v_en := 0; end;
+    if v_ci = 3 and (v_mask < 4) then v_en := 0; end;
+    v_cars[11, v_ci] := v_en;
+    v_cars[12, v_ci] := 0;
+    v_cars[13, v_ci] := 0;
+  next;
+
+  while v_wt.yDim > 0 loop v_wt.cutRow(v_wt.yDim); end;
+  v_wt.ColumnIndex := true;
+  v_wt[1, 0] := "PID"; v_wt.setDataType(1, "integer");
+  v_wt[2, 0] := "ArrS"; v_wt.setDataType(2, "real");
+  v_wt[3, 0] := "Orig"; v_wt.setDataType(3, "integer");
+  v_wt[4, 0] := "Dest"; v_wt.setDataType(4, "integer");
+  v_wt[5, 0] := "Core"; v_wt.setDataType(5, "string");
+  v_wt[6, 0] := "Dir"; v_wt.setDataType(6, "integer");
+  v_wt[7, 0] := "State"; v_wt.setDataType(7, "integer");
+  v_wt[8, 0] := "BoardS"; v_wt.setDataType(8, "real");
+  v_wt[9, 0] := "AlightS"; v_wt.setDataType(9, "real");
+  v_wt[10, 0] := "Bypasses"; v_wt.setDataType(10, "integer");
+
+  while v_ages.yDim > 0 loop v_ages.cutRow(v_ages.yDim); end;
+  v_ages.ColumnIndex := true;
+  v_ages[1, 0] := "Core"; v_ages.setDataType(1, "string");
+  v_ages[2, 0] := "Floor"; v_ages.setDataType(2, "integer");
+  v_ages[3, 0] := "Dir"; v_ages.setDataType(3, "integer");
+  v_ages[4, 0] := "PressedAtS"; v_ages.setDataType(4, "real");
+  v_ages[5, 0] := "AssignedCar"; v_ages.setDataType(5, "integer");
+
+  while v_log.yDim > 0 loop v_log.cutRow(v_log.yDim); end;
+  v_log.ColumnIndex := true;
+  v_log[1, 0] := "PID"; v_log.setDataType(1, "integer");
+  v_log[2, 0] := "ArrS"; v_log.setDataType(2, "real");
+  v_log[3, 0] := "Orig"; v_log.setDataType(3, "integer");
+  v_log[4, 0] := "Dest"; v_log.setDataType(4, "integer");
+  v_log[5, 0] := "Core"; v_log.setDataType(5, "string");
+  v_log[6, 0] := "BoardS"; v_log.setDataType(6, "real");
+  v_log[7, 0] := "AlightS"; v_log.setDataType(7, "real");
+  v_log[8, 0] := "WaitS"; v_log.setDataType(8, "real");
+  v_log[9, 0] := "Bypasses"; v_log.setDataType(9, "integer");
+
+  v_r := 1;
+  while v_r <= v_trips.yDim loop
+    if not (v_cutoff = "truncate") or v_trips[2, v_r] <= v_hor + 0.000001 then
+      v_step.methCall(v_trips[2, v_r]);
+    end;
+    v_r := v_r + 1;
+  end;
+
+  v_disp.execute;
+  if v_cutoff = "truncate" then
+    v_fin.methCall(v_hor);
+  end;
+  if v_par[8, 1] = 1 then
+    v_vis.execute;
+  end;
+  return true;
+end;

@@ -1,0 +1,24 @@
+{
+  "provenance": "Plant Simulation 13.0.0.839 <-> SCIP 6.2.1 COM 表交换闭环联动（30 人次 middle 双梯早高峰脉冲）",
+  "n_trips": 30,
+  "step_s": 10.0,
+  "decision_epochs_with_calls": 18,
+  "scip_solves": 18,
+  "scip_optimal_count": 18,
+  "scip_optimal_rate": 1.0,
+  "scip_mean_solve_ms": 5.665,
+  "feasibility_checks_passed": 18,
+  "ps13_b1_eta_i0": {
+    "mean_wait_s": 44.23,
+    "worst_floor_s": 152.95,
+    "n_completed": 30,
+    "conservation_ok": true
+  },
+  "ps13_scip_closed_loop": {
+    "mean_wait_s": 37.78,
+    "worst_floor_s": 94.82,
+    "n_completed": 30,
+    "conservation_ok": true
+  },
+  "wait_reduction_pct": 14.59
+}

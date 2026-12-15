@@ -1,0 +1,7 @@
+dorm_cluster,academic_node,node_tag,walk_time_min_at_1p25mps,routing_method,source
+北区宿舍群(天佑15/17+鸿哲8-10),TEACH-CORE(1-4号教学楼群聚合),EST,17.04,osm_walkway_shortest_path,osm_walkway_shortest_path
+北区宿舍群(天佑15/17+鸿哲8-10),土木工程实验教学中心,PUB,8.91,osm_walkway_shortest_path,osm_walkway_shortest_path
+北区宿舍群(天佑15/17+鸿哲8-10),环境科学与工程实验教学中心,PUB,8.7,osm_walkway_shortest_path,osm_walkway_shortest_path
+北区宿舍群(天佑15/17+鸿哲8-10),电气馆,PUB,14.21,osm_walkway_shortest_path,osm_walkway_shortest_path
+北区宿舍群(天佑15/17+鸿哲8-10),西南交大犀浦8号教学楼,PUB,6.53,osm_walkway_shortest_path,osm_walkway_shortest_path
+北区宿舍群(天佑15/17+鸿哲8-10),西南交通大学犀浦校区图书馆,PUB,9.15,osm_walkway_shortest_path,osm_walkway_shortest_path

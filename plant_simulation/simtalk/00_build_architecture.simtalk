@@ -1,0 +1,324 @@
+var f : object;
+var ec : object;
+var sf : object;
+var obj : object;
+var bf : object;
+var fl : integer;
+var zf : real;
+if not existsObject(".Models.CampusLift") then
+  f := .MaterialFlow.&Frame.createObject(.Models, 100, 100);
+  f.Name := "CampusLift";
+  ec := .MaterialFlow.&EventController.createObject(f, 40, 40);
+else
+  f := str_to_obj(".Models.CampusLift");
+end;
+if existsObject(".Models.Demo") then
+  .Models.Demo.deleteObject;
+end;
+if not existsObject(".Models.CampusLift.Init") then
+  obj := .InformationFlow.&Method.createObject(f, 140, 40);
+  obj.Name := "Init";
+end;
+if not existsObject(".Models.CampusLift.BuildingFrame") then
+  sf := .MaterialFlow.&Frame.createObject(f, 80, 140);
+  sf.Name := "BuildingFrame";
+  sf._3D.Position := makeArray(0.0, 0.0, 0.0);
+end;
+if not existsObject(".Models.CampusLift.DemandGenerator") then
+  sf := .MaterialFlow.&Frame.createObject(f, 260, 140);
+  sf.Name := "DemandGenerator";
+  sf._3D.Position := makeArray(22.0, 6.0, 0.0);
+end;
+if not existsObject(".Models.CampusLift.GroupController") then
+  sf := .MaterialFlow.&Frame.createObject(f, 440, 140);
+  sf.Name := "GroupController";
+  sf._3D.Position := makeArray(22.0, 0.0, 0.0);
+end;
+if not existsObject(".Models.CampusLift.StrategyLibrary") then
+  sf := .MaterialFlow.&Frame.createObject(f, 620, 140);
+  sf.Name := "StrategyLibrary";
+  sf._3D.Position := makeArray(22.0, -6.0, 0.0);
+end;
+if not existsObject(".Models.CampusLift.StatisticsCenter") then
+  sf := .MaterialFlow.&Frame.createObject(f, 260, 280);
+  sf.Name := "StatisticsCenter";
+  sf._3D.Position := makeArray(30.0, 0.0, 0.0);
+end;
+if not existsObject(".Models.CampusLift.VisualizationCenter") then
+  sf := .MaterialFlow.&Frame.createObject(f, 440, 280);
+  sf.Name := "VisualizationCenter";
+  sf._3D.Position := makeArray(30.0, -6.0, 0.0);
+end;
+if not existsObject(".Models.CampusLift.ExperimentManager") then
+  sf := .MaterialFlow.&Frame.createObject(f, 620, 280);
+  sf.Name := "ExperimentManager";
+  sf._3D.Position := makeArray(30.0, 6.0, 0.0);
+end;
+bf := str_to_obj(".Models.CampusLift.BuildingFrame");
+for fl := 1 to 12 loop
+  zf := (fl - 1) * 3.0;
+  bf._3D.createCuboid(makeArray(0.0, 0.0, zf), makeArray(22.0, 5.0, 0.22));
+next;
+bf._3D.createCuboid(makeArray(-7.5, 1.8, 16.5), makeArray(0.4, 0.4, 35.0));
+bf._3D.createCuboid(makeArray(2.5, 1.8, 16.5), makeArray(0.4, 0.4, 35.0));
+bf._3D.createCuboid(makeArray(6.5, 1.8, 16.5), makeArray(0.4, 0.4, 35.0));
+if not existsObject(".Models.CampusLift.BuildingFrame.CLCar0_Wing") then
+  obj := .MaterialFlow.&SingleProc.createObject(bf, 80, 100);
+  obj.Name := "CLCar0_Wing";
+  obj._3D.Position := makeArray(-7.5, 0.0, 0.0);
+  obj._3D.Scale := makeArray(1.6, 1.6, 2.2);
+end;
+if not existsObject(".Models.CampusLift.BuildingFrame.CLCar1_Mid") then
+  obj := .MaterialFlow.&SingleProc.createObject(bf, 200, 100);
+  obj.Name := "CLCar1_Mid";
+  obj._3D.Position := makeArray(2.5, 0.0, 0.0);
+  obj._3D.Scale := makeArray(1.6, 1.6, 2.2);
+end;
+if not existsObject(".Models.CampusLift.BuildingFrame.CLCar2_Mid") then
+  obj := .MaterialFlow.&SingleProc.createObject(bf, 320, 100);
+  obj.Name := "CLCar2_Mid";
+  obj._3D.Position := makeArray(6.5, 0.0, 0.0);
+  obj._3D.Scale := makeArray(1.6, 1.6, 2.2);
+end;
+if not existsObject(".Models.CampusLift.BuildingFrame.FloorQ_1") then
+  obj := .MaterialFlow.&Buffer.createObject(bf, 60, 240);
+  obj.Name := "FloorQ_1";
+  obj._3D.Position := makeArray(-2.2, 0.0, 0.0);
+  obj._3D.Scale := makeArray(0.85, 0.85, 0.25);
+end;
+if not existsObject(".Models.CampusLift.BuildingFrame.FloorQ_2") then
+  obj := .MaterialFlow.&Buffer.createObject(bf, 115, 240);
+  obj.Name := "FloorQ_2";
+  obj._3D.Position := makeArray(-2.2, 0.0, 3.0);
+  obj._3D.Scale := makeArray(0.85, 0.85, 0.25);
+end;
+if not existsObject(".Models.CampusLift.BuildingFrame.FloorQ_3") then
+  obj := .MaterialFlow.&Buffer.createObject(bf, 170, 240);
+  obj.Name := "FloorQ_3";
+  obj._3D.Position := makeArray(-2.2, 0.0, 6.0);
+  obj._3D.Scale := makeArray(0.85, 0.85, 0.25);
+end;
+if not existsObject(".Models.CampusLift.BuildingFrame.FloorQ_4") then
+  obj := .MaterialFlow.&Buffer.createObject(bf, 225, 240);
+  obj.Name := "FloorQ_4";
+  obj._3D.Position := makeArray(-2.2, 0.0, 9.0);
+  obj._3D.Scale := makeArray(0.85, 0.85, 0.25);
+end;
+if not existsObject(".Models.CampusLift.BuildingFrame.FloorQ_5") then
+  obj := .MaterialFlow.&Buffer.createObject(bf, 280, 240);
+  obj.Name := "FloorQ_5";
+  obj._3D.Position := makeArray(-2.2, 0.0, 12.0);
+  obj._3D.Scale := makeArray(0.85, 0.85, 0.25);
+end;
+if not existsObject(".Models.CampusLift.BuildingFrame.FloorQ_6") then
+  obj := .MaterialFlow.&Buffer.createObject(bf, 335, 240);
+  obj.Name := "FloorQ_6";
+  obj._3D.Position := makeArray(-2.2, 0.0, 15.0);
+  obj._3D.Scale := makeArray(0.85, 0.85, 0.25);
+end;
+if not existsObject(".Models.CampusLift.BuildingFrame.FloorQ_7") then
+  obj := .MaterialFlow.&Buffer.createObject(bf, 390, 240);
+  obj.Name := "FloorQ_7";
+  obj._3D.Position := makeArray(-2.2, 0.0, 18.0);
+  obj._3D.Scale := makeArray(0.85, 0.85, 0.25);
+end;
+if not existsObject(".Models.CampusLift.BuildingFrame.FloorQ_8") then
+  obj := .MaterialFlow.&Buffer.createObject(bf, 445, 240);
+  obj.Name := "FloorQ_8";
+  obj._3D.Position := makeArray(-2.2, 0.0, 21.0);
+  obj._3D.Scale := makeArray(0.85, 0.85, 0.25);
+end;
+if not existsObject(".Models.CampusLift.BuildingFrame.FloorQ_9") then
+  obj := .MaterialFlow.&Buffer.createObject(bf, 500, 240);
+  obj.Name := "FloorQ_9";
+  obj._3D.Position := makeArray(-2.2, 0.0, 24.0);
+  obj._3D.Scale := makeArray(0.85, 0.85, 0.25);
+end;
+if not existsObject(".Models.CampusLift.BuildingFrame.FloorQ_10") then
+  obj := .MaterialFlow.&Buffer.createObject(bf, 555, 240);
+  obj.Name := "FloorQ_10";
+  obj._3D.Position := makeArray(-2.2, 0.0, 27.0);
+  obj._3D.Scale := makeArray(0.85, 0.85, 0.25);
+end;
+if not existsObject(".Models.CampusLift.BuildingFrame.FloorQ_11") then
+  obj := .MaterialFlow.&Buffer.createObject(bf, 610, 240);
+  obj.Name := "FloorQ_11";
+  obj._3D.Position := makeArray(-2.2, 0.0, 30.0);
+  obj._3D.Scale := makeArray(0.85, 0.85, 0.25);
+end;
+if not existsObject(".Models.CampusLift.BuildingFrame.FloorQ_12") then
+  obj := .MaterialFlow.&Buffer.createObject(bf, 665, 240);
+  obj.Name := "FloorQ_12";
+  obj._3D.Position := makeArray(-2.2, 0.0, 33.0);
+  obj._3D.Scale := makeArray(0.85, 0.85, 0.25);
+end;
+if not existsObject(".Models.CampusLift.DemandGenerator.CLTrips") then
+  sf := str_to_obj(".Models.CampusLift.DemandGenerator");
+  obj := .InformationFlow.&TableFile.createObject(sf, 80, 80);
+  obj.Name := "CLTrips";
+end;
+if not existsObject(".Models.CampusLift.DemandGenerator.CLOnArrival") then
+  sf := str_to_obj(".Models.CampusLift.DemandGenerator");
+  obj := .InformationFlow.&Method.createObject(sf, 220, 80);
+  obj.Name := "CLOnArrival";
+end;
+if not existsObject(".Models.CampusLift.GroupController.CLParams") then
+  sf := str_to_obj(".Models.CampusLift.GroupController");
+  obj := .InformationFlow.&TableFile.createObject(sf, 60, 60);
+  obj.Name := "CLParams";
+end;
+if not existsObject(".Models.CampusLift.GroupController.CLCars") then
+  sf := str_to_obj(".Models.CampusLift.GroupController");
+  obj := .InformationFlow.&TableFile.createObject(sf, 180, 60);
+  obj.Name := "CLCars";
+end;
+if not existsObject(".Models.CampusLift.GroupController.CLWaiting") then
+  sf := str_to_obj(".Models.CampusLift.GroupController");
+  obj := .InformationFlow.&TableFile.createObject(sf, 300, 60);
+  obj.Name := "CLWaiting";
+end;
+if not existsObject(".Models.CampusLift.GroupController.CLCallAges") then
+  sf := str_to_obj(".Models.CampusLift.GroupController");
+  obj := .InformationFlow.&TableFile.createObject(sf, 420, 60);
+  obj.Name := "CLCallAges";
+end;
+if not existsObject(".Models.CampusLift.GroupController.CLMipAssign") then
+  sf := str_to_obj(".Models.CampusLift.GroupController");
+  obj := .InformationFlow.&TableFile.createObject(sf, 540, 60);
+  obj.Name := "CLMipAssign";
+end;
+if not existsObject(".Models.CampusLift.GroupController.CLDispatch") then
+  sf := str_to_obj(".Models.CampusLift.GroupController");
+  obj := .InformationFlow.&Method.createObject(sf, 120, 180);
+  obj.Name := "CLDispatch";
+end;
+if not existsObject(".Models.CampusLift.GroupController.CLOnCarArrive") then
+  sf := str_to_obj(".Models.CampusLift.GroupController");
+  obj := .InformationFlow.&Method.createObject(sf, 280, 180);
+  obj.Name := "CLOnCarArrive";
+end;
+if not existsObject(".Models.CampusLift.GroupController.CLFinalize") then
+  sf := str_to_obj(".Models.CampusLift.GroupController");
+  obj := .InformationFlow.&Method.createObject(sf, 440, 180);
+  obj.Name := "CLFinalize";
+end;
+if not existsObject(".Models.CampusLift.StrategyLibrary.Strat_B1_ETA_I0") then
+  sf := str_to_obj(".Models.CampusLift.StrategyLibrary");
+  obj := .InformationFlow.&Method.createObject(sf, 80, 100);
+  obj.Name := "Strat_B1_ETA_I0";
+end;
+if not existsObject(".Models.CampusLift.StrategyLibrary.Strat_B3_MPC_I2") then
+  sf := str_to_obj(".Models.CampusLift.StrategyLibrary");
+  obj := .InformationFlow.&Method.createObject(sf, 240, 100);
+  obj.Name := "Strat_B3_MPC_I2";
+end;
+if not existsObject(".Models.CampusLift.StrategyLibrary.Strat_MIP_External") then
+  sf := str_to_obj(".Models.CampusLift.StrategyLibrary");
+  obj := .InformationFlow.&Method.createObject(sf, 400, 100);
+  obj.Name := "Strat_MIP_External";
+end;
+if not existsObject(".Models.CampusLift.StatisticsCenter.CLLog") then
+  sf := str_to_obj(".Models.CampusLift.StatisticsCenter");
+  obj := .InformationFlow.&TableFile.createObject(sf, 60, 60);
+  obj.Name := "CLLog";
+end;
+if not existsObject(".Models.CampusLift.StatisticsCenter.CLFloorStats") then
+  sf := str_to_obj(".Models.CampusLift.StatisticsCenter");
+  obj := .InformationFlow.&TableFile.createObject(sf, 180, 60);
+  obj.Name := "CLFloorStats";
+end;
+if not existsObject(".Models.CampusLift.StatisticsCenter.CLRunSummary") then
+  sf := str_to_obj(".Models.CampusLift.StatisticsCenter");
+  obj := .InformationFlow.&TableFile.createObject(sf, 300, 60);
+  obj.Name := "CLRunSummary";
+end;
+if not existsObject(".Models.CampusLift.StatisticsCenter.WaitChart") then
+  sf := str_to_obj(".Models.CampusLift.StatisticsCenter");
+  obj := .UserInterface.&Chart.createObject(sf, 460, 80);
+  obj.Name := "WaitChart";
+end;
+if not existsObject(".Models.CampusLift.VisualizationCenter.CLUpdate3D") then
+  sf := str_to_obj(".Models.CampusLift.VisualizationCenter");
+  obj := .InformationFlow.&Method.createObject(sf, 120, 100);
+  obj.Name := "CLUpdate3D";
+end;
+if not existsObject(".Models.CampusLift.ExperimentManager.CLScenarioTable") then
+  sf := str_to_obj(".Models.CampusLift.ExperimentManager");
+  obj := .InformationFlow.&TableFile.createObject(sf, 80, 80);
+  obj.Name := "CLScenarioTable";
+end;
+if not existsObject(".Models.CampusLift.ExperimentManager.CLScenarioResults") then
+  sf := str_to_obj(".Models.CampusLift.ExperimentManager");
+  obj := .InformationFlow.&TableFile.createObject(sf, 240, 80);
+  obj.Name := "CLScenarioResults";
+end;
+if not existsObject(".Models.CampusLift.StatisticsCenter.KPI_Strategy") then
+  sf := str_to_obj(".Models.CampusLift.StatisticsCenter");
+  obj := .InformationFlow.&Variable.createObject(sf, 60, 200);
+  obj.Name := "KPI_Strategy";
+  obj.DataType := "string";
+  obj.Value := "B1_ETA_I0";
+end;
+if not existsObject(".Models.CampusLift.StatisticsCenter.KPI_MeanWait") then
+  sf := str_to_obj(".Models.CampusLift.StatisticsCenter");
+  obj := .InformationFlow.&Variable.createObject(sf, 160, 200);
+  obj.Name := "KPI_MeanWait";
+  obj.DataType := "real";
+  obj.Value := 0.0;
+end;
+if not existsObject(".Models.CampusLift.StatisticsCenter.KPI_5FWait") then
+  sf := str_to_obj(".Models.CampusLift.StatisticsCenter");
+  obj := .InformationFlow.&Variable.createObject(sf, 260, 200);
+  obj.Name := "KPI_5FWait";
+  obj.DataType := "real";
+  obj.Value := 0.0;
+end;
+if not existsObject(".Models.CampusLift.StatisticsCenter.KPI_5FBypasses") then
+  sf := str_to_obj(".Models.CampusLift.StatisticsCenter");
+  obj := .InformationFlow.&Variable.createObject(sf, 360, 200);
+  obj.Name := "KPI_5FBypasses";
+  obj.DataType := "integer";
+  obj.Value := 0;
+end;
+if not existsObject(".Models.CampusLift.StatisticsCenter.KPI_WorstFloor") then
+  sf := str_to_obj(".Models.CampusLift.StatisticsCenter");
+  obj := .InformationFlow.&Variable.createObject(sf, 460, 200);
+  obj.Name := "KPI_WorstFloor";
+  obj.DataType := "real";
+  obj.Value := 0.0;
+end;
+if not existsObject(".Models.CampusLift.StatisticsCenter.KPI_Completed") then
+  sf := str_to_obj(".Models.CampusLift.StatisticsCenter");
+  obj := .InformationFlow.&Variable.createObject(sf, 560, 200);
+  obj.Name := "KPI_Completed";
+  obj.DataType := "integer";
+  obj.Value := 0;
+end;
+if not existsObject(".Models.CampusLift.StatisticsCenter.KPI_Waiting") then
+  sf := str_to_obj(".Models.CampusLift.StatisticsCenter");
+  obj := .InformationFlow.&Variable.createObject(sf, 660, 200);
+  obj.Name := "KPI_Waiting";
+  obj.DataType := "integer";
+  obj.Value := 0;
+end;
+obj := str_to_obj(".Models.CampusLift.GroupController.CLParams");
+while obj.yDim > 0 loop obj.cutRow(obj.yDim); end;
+obj.ColumnIndex := true;
+obj[1, 0] := "Floors"; obj.setDataType(1, "integer");
+obj[2, 0] := "Capacity"; obj.setDataType(2, "integer");
+obj[3, 0] := "Strategy"; obj.setDataType(3, "string");
+obj[4, 0] := "DisabledCar"; obj.setDataType(4, "integer");
+obj[5, 0] := "CutoffPolicy"; obj.setDataType(5, "string");
+obj[6, 0] := "HorizonS"; obj.setDataType(6, "real");
+obj[7, 0] := "PeakType"; obj.setDataType(7, "string");
+obj[8, 0] := "Enable3D"; obj.setDataType(8, "integer");
+obj[9, 0] := "ActiveMask"; obj.setDataType(9, "integer");
+obj[1, 1] := 12;
+obj[2, 1] := 9;
+obj[3, 1] := "B1_ETA_I0";
+obj[4, 1] := 0;
+obj[5, 1] := "drain";
+obj[6, 1] := 3300.0;
+obj[7, 1] := "morning_peak";
+obj[8, 1] := 1;
+obj[9, 1] := 7;

@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "notice": "No API key, so this request shares one free daily budget ($0.10) with everyone on your network's IP address. Get a free key with its own $1/day at https://openalex.org/settings/api and add api_key=YOUR_KEY to your requests. An AI agent can get one for its user in one call: POST https://api.openalex.org/api-keys with {\"email\": \"<your user's email>\"}; we email them a link, and the key works once they click it. Docs for agents: https://help.openalex.org/llms.txt",
+    "count": 4691,
+    "db_response_time_ms": 108,
+    "page": 1,
+    "per_page": 8,
+    "groups_count": null,
+    "x_query": {
+      "oql": "get works with (elevator \"group\" control reinforcement learning predictive) in the title, abstract, or full text",
+      "x_new_oql": "get works with (elevator \"group\" control reinforcement learning predictive) in the title, abstract, or full text",
+      "oqo": {
+        "get_rows": "works",
+        "filter_rows": [
+          {
+            "column_id": "fulltext.search",
+            "value": "elevator group control reinforcement learning predictive",
+            "operator": "has"
+          }
+        ]
+      },
+      "url": "/works?filter=fulltext.search:elevator group control reinforcement learning predictive&per_page=8&page=1",
+      "order": "best matches first",
+      "order_default": true
+    },
+    "cost_usd": 0.001
+  },
+  "results": [
+    {
+      "id": "https://openalex.org/W1574700590",
+      "title": "Elevator Group Control Using Multiple Reinforcement Learning Agents",
+      "publication_year": 1998,
+      "cited_by_count": 340,
+      "doi": "https://doi.org/10.1023/a:1007518724497"
+    },
+    {
+      "id": "https://openalex.org/W2333560647",
+      "title": "Adaptive Optimal Elevator Group Control by Use of Neural Networks",
+      "publication_year": 1994,
+      "cited_by_count": 39,
+      "doi": "https://doi.org/10.5687/iscie.7.487"
+    },
+    {
+      "id": "https://openalex.org/W2107726111",
+      "title": "Reinforcement Learning: A Survey",
+      "publication_year": 1996,
+      "cited_by_count": 11297,
+      "doi": "https://doi.org/10.1613/jair.301"
+    },
+    {
+      "id": "https://openalex.org/W2082592189",
+      "title": "Elevator Group Supervisory Control System Using Genetic Network Programming with Macro Nodes and Reinforcement Learning",
+      "publication_year": 2007,
+      "cited_by_count": 6,
+      "doi": "https://doi.org/10.1541/ieejeiss.127.1234"
+    },
+    {
+      "id": "https://openalex.org/W7169879948",
+      "title": "A Survey of Elevator Control Algorithms: From Classical Dispatching to Deep Reinforcement Learning with an Analytical Queueing Comparison",
+      "publication_year": 2026,
+      "cited_by_count": 0,
+      "doi": "https://doi.org/10.14445/22315373/ijmtt-v72i6p106"
+    },
+    {
+      "id": "https://openalex.org/W1825869920",
+      "title": "Reinforcement learning in feedback control: Challenges and benchmarks from technical process control",
+      "publication_year": 2011,
+      "cited_by_count": 269,
+      "doi": "https://doi.org/10.1007/s10994-011-5235-x"
+    },
+    {
+      "id": "https://openalex.org/W7125494631",
+      "title": "A Hybrid Approach of Imitation Learning and Deep Reinforcement Learning with Direct-Effect Update Interval for Elevator Dispatching",
+      "publication_year": 2026,
+      "cited_by_count": 1,
+      "doi": "https://doi.org/10.1145/3790252"
+    },
+    {
+      "id": "https://openalex.org/W2162813238",
+      "title": "Efficient Reinforcement Learning through Symbiotic Evolution",
+      "publication_year": 1996,
+      "cited_by_count": 414,
+      "doi": "https://doi.org/10.1007/bf00114722"
+    }
+  ],
+  "group_by": []
+}

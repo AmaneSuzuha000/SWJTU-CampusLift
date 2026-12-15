@@ -1,0 +1,178 @@
+{
+  "provenance": "Plant Simulation 13.0.0.839 原生 3D 模块化运行 vs Python DES（8 类确定性微算例 + seed=1000 早高峰双模型对照）",
+  "template_spp": "Examples/3D/CarbodyProduction.spp",
+  "baseline_spp": "plant_simulation/models/baseline.spp",
+  "optimized_spp": "plant_simulation/models/optimized.spp",
+  "det_wait_tol_s": 0.001,
+  "all_deterministic_passed": true,
+  "cases": [
+    {
+      "case": "1_single_passenger",
+      "cutoff_policy": "drain",
+      "n_trips": 1,
+      "ps13_mean_wait_s": 9.7,
+      "python_mean_wait_s": 9.7,
+      "abs_diff_s": 0.0,
+      "within_tol": true,
+      "ps13_completed": 1,
+      "ps13_onboard_end": 0,
+      "ps13_waiting_end": 0,
+      "python_completed": 1,
+      "conservation_match": true
+    },
+    {
+      "case": "2_single_car_multi_pax",
+      "cutoff_policy": "drain",
+      "n_trips": 2,
+      "ps13_mean_wait_s": 19.9875,
+      "python_mean_wait_s": 19.9875,
+      "abs_diff_s": 0.0,
+      "within_tol": true,
+      "ps13_completed": 2,
+      "ps13_onboard_end": 0,
+      "ps13_waiting_end": 0,
+      "python_completed": 2,
+      "conservation_match": true
+    },
+    {
+      "case": "3_two_car_competing_calls",
+      "cutoff_policy": "drain",
+      "n_trips": 2,
+      "ps13_mean_wait_s": 27.1125,
+      "python_mean_wait_s": 27.1125,
+      "abs_diff_s": 0.0,
+      "within_tol": true,
+      "ps13_completed": 2,
+      "ps13_onboard_end": 0,
+      "ps13_waiting_end": 0,
+      "python_completed": 2,
+      "conservation_match": true
+    },
+    {
+      "case": "4_full_car_bypass_5f",
+      "cutoff_policy": "drain",
+      "n_trips": 10,
+      "ps13_mean_wait_s": 23.9725,
+      "python_mean_wait_s": 23.9725,
+      "abs_diff_s": 0.0,
+      "within_tol": true,
+      "ps13_completed": 10,
+      "ps13_onboard_end": 0,
+      "ps13_waiting_end": 0,
+      "python_completed": 10,
+      "conservation_match": true
+    },
+    {
+      "case": "5_bidirectional_mixed",
+      "cutoff_policy": "drain",
+      "n_trips": 2,
+      "ps13_mean_wait_s": 5.7875,
+      "python_mean_wait_s": 5.7875,
+      "abs_diff_s": 0.0,
+      "within_tol": true,
+      "ps13_completed": 2,
+      "ps13_onboard_end": 0,
+      "ps13_waiting_end": 0,
+      "python_completed": 2,
+      "conservation_match": true
+    },
+    {
+      "case": "6_committed_car_call_protection",
+      "cutoff_policy": "drain",
+      "n_trips": 2,
+      "ps13_mean_wait_s": 21.575,
+      "python_mean_wait_s": 21.575,
+      "abs_diff_s": 0.0,
+      "within_tol": true,
+      "ps13_completed": 2,
+      "ps13_onboard_end": 0,
+      "ps13_waiting_end": 0,
+      "python_completed": 2,
+      "conservation_match": true
+    },
+    {
+      "case": "7_empty_car_directional_sweep",
+      "cutoff_policy": "drain",
+      "n_trips": 2,
+      "ps13_mean_wait_s": 30.5875,
+      "python_mean_wait_s": 30.5875,
+      "abs_diff_s": 0.0,
+      "within_tol": true,
+      "ps13_completed": 2,
+      "ps13_onboard_end": 0,
+      "ps13_waiting_end": 0,
+      "python_completed": 2,
+      "conservation_match": true
+    },
+    {
+      "case": "8_horizon_truncate_unfinished",
+      "cutoff_policy": "truncate",
+      "n_trips": 3,
+      "ps13_mean_wait_s": 0.0,
+      "python_mean_wait_s": 0.0,
+      "abs_diff_s": 0.0,
+      "within_tol": true,
+      "ps13_completed": 0,
+      "ps13_onboard_end": 1,
+      "ps13_waiting_end": 2,
+      "python_completed": 0,
+      "conservation_match": true
+    }
+  ],
+  "model_smoke": {
+    "baseline_seed1000": {
+      "ps13_mean_wait_s": 158.68,
+      "ps13_5f_wait_s": 98.21,
+      "ps13_5f_bypasses": 31,
+      "ps13_worst_floor_s": 431.52,
+      "ps13_completed": 499,
+      "ps13_conservation_ok": true,
+      "python_mean_wait_s": 148.72,
+      "python_5f_wait_s": 96.25,
+      "python_5f_bypasses": 34
+    },
+    "optimized_seed1000": {
+      "ps13_mean_wait_s": 129.08,
+      "ps13_5f_wait_s": 142.09,
+      "ps13_5f_bypasses": 45,
+      "ps13_worst_floor_s": 401.82,
+      "ps13_completed": 499,
+      "ps13_conservation_ok": true,
+      "python_mean_wait_s": 129.08,
+      "python_5f_wait_s": 142.09,
+      "python_5f_bypasses": 45
+    }
+  },
+  "screenshots": {
+    "2d_modular": {
+      "ok": true,
+      "title": "staged_3d_template.spp - Tecnomatix Plant Simulation 13 - .Models.CampusLift",
+      "size": [
+        3200,
+        1904
+      ],
+      "res": 1,
+      "path": "results/figures/ps13_2d_modular.png"
+    },
+    "3d_baseline_peak": {
+      "ok": true,
+      "title": "staged_3d_template.spp - Tecnomatix Plant Simulation 13 - [.Models.CampusLift.BuildingFrame]",
+      "size": [
+        3200,
+        1904
+      ],
+      "res": 1,
+      "path": "results/figures/ps13_3d_baseline.png"
+    },
+    "3d_optimized_peak": {
+      "ok": true,
+      "title": "staged_3d_template.spp - Tecnomatix Plant Simulation 13 - [.Models.CampusLift.BuildingFrame]",
+      "size": [
+        3200,
+        1904
+      ],
+      "res": 1,
+      "path": "results/figures/ps13_3d_optimized.png"
+    }
+  }
+}

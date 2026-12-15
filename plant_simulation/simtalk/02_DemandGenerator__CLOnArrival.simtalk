@@ -1,0 +1,73 @@
+: boolean
+is
+  tr : object;
+  cars : object;
+  wt : object;
+  ages : object;
+  par : object;
+  disp : object;
+  vis : object;
+  ec : object;
+  idx : integer;
+  row : integer;
+  orig : integer;
+  dest : integer;
+  d : integer;
+  core : string;
+  tNow : real;
+  ai : integer;
+  found : integer;
+do
+  ec := str_to_obj(".Models.CampusLift.EventController");
+  tNow := ec.SimTime;
+  par := str_to_obj(".Models.CampusLift.GroupController.CLParams");
+  if par[5, 1] = "truncate" and tNow > par[6, 1] + 0.000001 then
+    return true;
+  end;
+  cars := str_to_obj(".Models.CampusLift.GroupController.CLCars");
+  tr := str_to_obj(".Models.CampusLift.DemandGenerator.CLTrips");
+  wt := str_to_obj(".Models.CampusLift.GroupController.CLWaiting");
+  ages := str_to_obj(".Models.CampusLift.GroupController.CLCallAges");
+  idx := cars[8, 1] + 1;
+  cars[8, 1] := idx;
+  if idx <= tr.yDim then
+    orig := tr[3, idx];
+    dest := tr[4, idx];
+    core := tr[5, idx];
+    if dest > orig then d := 1; else d := -1; end;
+    row := wt.yDim + 1;
+    wt[1, row] := tr[1, idx];
+    wt[2, row] := tr[2, idx];
+    wt[3, row] := orig;
+    wt[4, row] := dest;
+    wt[5, row] := core;
+    wt[6, row] := d;
+    wt[7, row] := 0;
+    wt[8, row] := -1.0;
+    wt[9, row] := -1.0;
+    wt[10, row] := 0;
+
+    found := 0;
+    for ai := 1 to ages.yDim loop
+      if ages[1, ai] = core and ages[2, ai] = orig and ages[3, ai] = d then
+        found := 1;
+        exitloop;
+      end;
+    next;
+    if found = 0 then
+      ai := ages.yDim + 1;
+      ages[1, ai] := core;
+      ages[2, ai] := orig;
+      ages[3, ai] := d;
+      ages[4, ai] := tNow;
+      ages[5, ai] := 0;
+    end;
+  end;
+  disp := str_to_obj(".Models.CampusLift.GroupController.CLDispatch");
+  disp.execute;
+  if par[8, 1] = 1 then
+    vis := str_to_obj(".Models.CampusLift.VisualizationCenter.CLUpdate3D");
+    vis.execute;
+  end;
+  return true;
+end;

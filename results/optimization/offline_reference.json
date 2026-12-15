@@ -1,0 +1,1007 @@
+{
+  "benchmark_label": "IDEAL OFFLINE OMNISCIENT REFERENCE ONLY — non-causal (knows full future arrival times & destinations); NOT a fair online baseline",
+  "warning": "non-causal ideal bound with full future knowledge; NOT a fair online baseline. Use only to quantify Value of Information / optimality gap.",
+  "provenance": "SYN DES + exact exhaustive ordered-partition search over 2 middle-core cars (capacity=9, n_trips in [6, 7, 8], seeds 2000.. , causal forecast = make_causal_forecast_fn)",
+  "method": {
+    "assignment": "exhaustive 2^n partitions",
+    "ordering": "exhaustive k! pickup permutations per car (DP-free full enumeration)",
+    "physics": "elevator_sim.kinematics travel_time_s / dwell_time_s (identical to DES)",
+    "release_time_respected": true,
+    "max_exhaustive_trips": 8
+  },
+  "summary": {
+    "n_instances": 6,
+    "trip_sizes": [
+      6,
+      7,
+      8
+    ],
+    "offline_ideal_mean_wait_s": 1.682,
+    "online_mean_wait_s": {
+      "B1_ETA_I0": {
+        "mean_wait_s": 12.72,
+        "max_wait_s_of_means": 19.53
+      },
+      "B1_ETA_I1": {
+        "mean_wait_s": 12.72,
+        "max_wait_s_of_means": 19.53
+      },
+      "B3_MPC_I2": {
+        "mean_wait_s": 22.912,
+        "max_wait_s_of_means": 28.98
+      },
+      "MIP-Rolling": {
+        "mean_wait_s": 14.37,
+        "max_wait_s_of_means": 19.4
+      }
+    },
+    "value_of_information_s": {
+      "B1_ETA_I0": 11.038,
+      "B1_ETA_I1": 11.038,
+      "B3_MPC_I2": 21.229,
+      "MIP-Rolling": 12.688
+    }
+  },
+  "instances": [
+    {
+      "instance": "n6_seed2000",
+      "seed": 2000,
+      "n_trips": 6,
+      "floor_set": [
+        1,
+        3,
+        4,
+        5,
+        6
+      ],
+      "trips": [
+        {
+          "arrival_s": 1.62,
+          "origin": 3,
+          "dest": 4,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 6.32,
+          "origin": 4,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 16.14,
+          "origin": 4,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 22.03,
+          "origin": 5,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 32.12,
+          "origin": 5,
+          "dest": 6,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 44.54,
+          "origin": 4,
+          "dest": 1,
+          "core": "middle"
+        }
+      ],
+      "offline_ideal": {
+        "label": "IDEAL OFFLINE OMNISCIENT REFERENCE ONLY — non-causal (knows full future arrival times & destinations); NOT a fair online baseline",
+        "non_causal": true,
+        "fair_online_baseline": false,
+        "exhaustive": true,
+        "n_trips": 6,
+        "n_assignment_evaluations": 64,
+        "n_route_evaluations": 1957,
+        "solve_time_s": 0.0194,
+        "total_wait_s": 6.22,
+        "mean_wait_s": 1.0367,
+        "max_wait_s": 4.33,
+        "assignment": {
+          "car_1": [
+            1,
+            3
+          ],
+          "car_2": [
+            0,
+            2,
+            4,
+            5
+          ]
+        },
+        "car_orders": {
+          "car_1": [
+            1,
+            3
+          ],
+          "car_2": [
+            0,
+            4,
+            2,
+            5
+          ]
+        },
+        "wait_by_trip": {
+          "0": 4.33,
+          "1": 1.505,
+          "2": 0.385,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 0.0
+        },
+        "start_floors": [
+          1,
+          1
+        ]
+      },
+      "naive_release_lower_bound_mean_wait_s": 0.9725,
+      "online": {
+        "B1_ETA_I0": {
+          "mean_wait_s": 14.14,
+          "max_wait_s": 32.21,
+          "completion_rate": 1.0,
+          "total_stops": 10
+        },
+        "B1_ETA_I1": {
+          "mean_wait_s": 14.14,
+          "max_wait_s": 32.21,
+          "completion_rate": 1.0,
+          "total_stops": 10
+        },
+        "B3_MPC_I2": {
+          "mean_wait_s": 22.5,
+          "max_wait_s": 45.85,
+          "completion_rate": 1.0,
+          "total_stops": 9
+        },
+        "MIP-Rolling": {
+          "mean_wait_s": 19.4,
+          "max_wait_s": 47.17,
+          "completion_rate": 1.0,
+          "total_stops": 9,
+          "scip": {
+            "total_solves": 14,
+            "optimal_count": 14,
+            "timelimit_count": 0,
+            "relaxation_count": 0,
+            "scip_optimal_rate": 1.0,
+            "scip_mean_solve_ms": 2.414,
+            "scip_p95_solve_ms": 3.237,
+            "scip_max_solve_ms": 3.9,
+            "max_gap": 0.0,
+            "mean_gap": 0.0,
+            "max_w_cap": null
+          }
+        }
+      },
+      "value_of_information_s": {
+        "B1_ETA_I0": 13.103,
+        "B1_ETA_I1": 13.103,
+        "B3_MPC_I2": 21.463,
+        "MIP-Rolling": 18.363
+      },
+      "relative_gap_pct": {
+        "B1_ETA_I0": 1263.94,
+        "B1_ETA_I1": 1263.94,
+        "B3_MPC_I2": 2070.35,
+        "MIP-Rolling": 1771.32
+      }
+    },
+    {
+      "instance": "n6_seed2001",
+      "seed": 2001,
+      "n_trips": 6,
+      "floor_set": [
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      "trips": [
+        {
+          "arrival_s": 13.21,
+          "origin": 4,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 14.46,
+          "origin": 4,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 20.24,
+          "origin": 4,
+          "dest": 2,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 28.51,
+          "origin": 2,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 30.85,
+          "origin": 5,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 59.34,
+          "origin": 6,
+          "dest": 1,
+          "core": "middle"
+        }
+      ],
+      "offline_ideal": {
+        "label": "IDEAL OFFLINE OMNISCIENT REFERENCE ONLY — non-causal (knows full future arrival times & destinations); NOT a fair online baseline",
+        "non_causal": true,
+        "fair_online_baseline": false,
+        "exhaustive": true,
+        "n_trips": 6,
+        "n_assignment_evaluations": 64,
+        "n_route_evaluations": 1957,
+        "solve_time_s": 0.018,
+        "total_wait_s": 0.0,
+        "mean_wait_s": 0.0,
+        "max_wait_s": 0.0,
+        "assignment": {
+          "car_1": [
+            1,
+            3
+          ],
+          "car_2": [
+            0,
+            2,
+            4,
+            5
+          ]
+        },
+        "car_orders": {
+          "car_1": [
+            1,
+            3
+          ],
+          "car_2": [
+            0,
+            2,
+            4,
+            5
+          ]
+        },
+        "wait_by_trip": {
+          "0": 0.0,
+          "1": 0.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 0.0
+        },
+        "start_floors": [
+          1,
+          1
+        ]
+      },
+      "naive_release_lower_bound_mean_wait_s": 0.0,
+      "online": {
+        "B1_ETA_I0": {
+          "mean_wait_s": 6.14,
+          "max_wait_s": 11.58,
+          "completion_rate": 1.0,
+          "total_stops": 7
+        },
+        "B1_ETA_I1": {
+          "mean_wait_s": 6.14,
+          "max_wait_s": 11.58,
+          "completion_rate": 1.0,
+          "total_stops": 7
+        },
+        "B3_MPC_I2": {
+          "mean_wait_s": 16.72,
+          "max_wait_s": 40.22,
+          "completion_rate": 1.0,
+          "total_stops": 8
+        },
+        "MIP-Rolling": {
+          "mean_wait_s": 7.82,
+          "max_wait_s": 13.45,
+          "completion_rate": 1.0,
+          "total_stops": 8,
+          "scip": {
+            "total_solves": 10,
+            "optimal_count": 10,
+            "timelimit_count": 0,
+            "relaxation_count": 0,
+            "scip_optimal_rate": 1.0,
+            "scip_mean_solve_ms": 1.93,
+            "scip_p95_solve_ms": 2.276,
+            "scip_max_solve_ms": 2.29,
+            "max_gap": 0.0,
+            "mean_gap": 0.0,
+            "max_w_cap": null
+          }
+        }
+      },
+      "value_of_information_s": {
+        "B1_ETA_I0": 6.14,
+        "B1_ETA_I1": 6.14,
+        "B3_MPC_I2": 16.72,
+        "MIP-Rolling": 7.82
+      },
+      "relative_gap_pct": {
+        "B1_ETA_I0": 0.0,
+        "B1_ETA_I1": 0.0,
+        "B3_MPC_I2": 0.0,
+        "MIP-Rolling": 0.0
+      }
+    },
+    {
+      "instance": "n7_seed2100",
+      "seed": 2100,
+      "n_trips": 7,
+      "floor_set": [
+        1,
+        3,
+        4,
+        5,
+        6
+      ],
+      "trips": [
+        {
+          "arrival_s": 1.32,
+          "origin": 5,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 6.07,
+          "origin": 3,
+          "dest": 5,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 15.99,
+          "origin": 6,
+          "dest": 3,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 21.75,
+          "origin": 3,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 30.56,
+          "origin": 4,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 40.15,
+          "origin": 4,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 45.59,
+          "origin": 3,
+          "dest": 1,
+          "core": "middle"
+        }
+      ],
+      "offline_ideal": {
+        "label": "IDEAL OFFLINE OMNISCIENT REFERENCE ONLY — non-causal (knows full future arrival times & destinations); NOT a fair online baseline",
+        "non_causal": true,
+        "fair_online_baseline": false,
+        "exhaustive": true,
+        "n_trips": 7,
+        "n_assignment_evaluations": 128,
+        "n_route_evaluations": 13700,
+        "solve_time_s": 0.1493,
+        "total_wait_s": 14.43,
+        "mean_wait_s": 2.0614,
+        "max_wait_s": 8.38,
+        "assignment": {
+          "car_1": [
+            0,
+            2,
+            5
+          ],
+          "car_2": [
+            1,
+            3,
+            4,
+            6
+          ]
+        },
+        "car_orders": {
+          "car_1": [
+            0,
+            2,
+            5
+          ],
+          "car_2": [
+            1,
+            3,
+            4,
+            6
+          ]
+        },
+        "wait_by_trip": {
+          "0": 8.38,
+          "1": 0.0,
+          "2": 4.285,
+          "3": 0.0,
+          "4": 1.765,
+          "5": 0.0,
+          "6": 0.0
+        },
+        "start_floors": [
+          1,
+          1
+        ]
+      },
+      "naive_release_lower_bound_mean_wait_s": 1.1971,
+      "online": {
+        "B1_ETA_I0": {
+          "mean_wait_s": 19.53,
+          "max_wait_s": 37.32,
+          "completion_rate": 1.0,
+          "total_stops": 9
+        },
+        "B1_ETA_I1": {
+          "mean_wait_s": 19.53,
+          "max_wait_s": 37.32,
+          "completion_rate": 1.0,
+          "total_stops": 9
+        },
+        "B3_MPC_I2": {
+          "mean_wait_s": 28.98,
+          "max_wait_s": 42.63,
+          "completion_rate": 1.0,
+          "total_stops": 9
+        },
+        "MIP-Rolling": {
+          "mean_wait_s": 16.19,
+          "max_wait_s": 46.93,
+          "completion_rate": 1.0,
+          "total_stops": 9,
+          "scip": {
+            "total_solves": 14,
+            "optimal_count": 14,
+            "timelimit_count": 0,
+            "relaxation_count": 0,
+            "scip_optimal_rate": 1.0,
+            "scip_mean_solve_ms": 2.174,
+            "scip_p95_solve_ms": 2.42,
+            "scip_max_solve_ms": 2.44,
+            "max_gap": 0.0,
+            "mean_gap": 0.0,
+            "max_w_cap": null
+          }
+        }
+      },
+      "value_of_information_s": {
+        "B1_ETA_I0": 17.469,
+        "B1_ETA_I1": 17.469,
+        "B3_MPC_I2": 26.919,
+        "MIP-Rolling": 14.129
+      },
+      "relative_gap_pct": {
+        "B1_ETA_I0": 847.41,
+        "B1_ETA_I1": 847.41,
+        "B3_MPC_I2": 1305.84,
+        "MIP-Rolling": 685.39
+      }
+    },
+    {
+      "instance": "n7_seed2101",
+      "seed": 2101,
+      "n_trips": 7,
+      "floor_set": [
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      "trips": [
+        {
+          "arrival_s": 6.17,
+          "origin": 4,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 19.98,
+          "origin": 2,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 30.82,
+          "origin": 6,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 34.36,
+          "origin": 5,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 49.4,
+          "origin": 4,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 53.85,
+          "origin": 2,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 58.26,
+          "origin": 4,
+          "dest": 1,
+          "core": "middle"
+        }
+      ],
+      "offline_ideal": {
+        "label": "IDEAL OFFLINE OMNISCIENT REFERENCE ONLY — non-causal (knows full future arrival times & destinations); NOT a fair online baseline",
+        "non_causal": true,
+        "fair_online_baseline": false,
+        "exhaustive": true,
+        "n_trips": 7,
+        "n_assignment_evaluations": 128,
+        "n_route_evaluations": 13700,
+        "solve_time_s": 0.1265,
+        "total_wait_s": 1.655,
+        "mean_wait_s": 0.2364,
+        "max_wait_s": 1.655,
+        "assignment": {
+          "car_1": [
+            0,
+            2,
+            5
+          ],
+          "car_2": [
+            1,
+            3,
+            4,
+            6
+          ]
+        },
+        "car_orders": {
+          "car_1": [
+            0,
+            2,
+            5
+          ],
+          "car_2": [
+            1,
+            3,
+            4,
+            6
+          ]
+        },
+        "wait_by_trip": {
+          "0": 1.655,
+          "1": 0.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 0.0,
+          "6": 0.0
+        },
+        "start_floors": [
+          1,
+          1
+        ]
+      },
+      "naive_release_lower_bound_mean_wait_s": 0.2364,
+      "online": {
+        "B1_ETA_I0": {
+          "mean_wait_s": 16.38,
+          "max_wait_s": 28.35,
+          "completion_rate": 1.0,
+          "total_stops": 9
+        },
+        "B1_ETA_I1": {
+          "mean_wait_s": 16.38,
+          "max_wait_s": 28.35,
+          "completion_rate": 1.0,
+          "total_stops": 9
+        },
+        "B3_MPC_I2": {
+          "mean_wait_s": 24.89,
+          "max_wait_s": 38.38,
+          "completion_rate": 1.0,
+          "total_stops": 8
+        },
+        "MIP-Rolling": {
+          "mean_wait_s": 12.35,
+          "max_wait_s": 18.61,
+          "completion_rate": 1.0,
+          "total_stops": 9,
+          "scip": {
+            "total_solves": 15,
+            "optimal_count": 15,
+            "timelimit_count": 0,
+            "relaxation_count": 0,
+            "scip_optimal_rate": 1.0,
+            "scip_mean_solve_ms": 1.95,
+            "scip_p95_solve_ms": 2.209,
+            "scip_max_solve_ms": 2.23,
+            "max_gap": 0.0,
+            "mean_gap": 0.0,
+            "max_w_cap": null
+          }
+        }
+      },
+      "value_of_information_s": {
+        "B1_ETA_I0": 16.144,
+        "B1_ETA_I1": 16.144,
+        "B3_MPC_I2": 24.654,
+        "MIP-Rolling": 12.114
+      },
+      "relative_gap_pct": {
+        "B1_ETA_I0": 6828.93,
+        "B1_ETA_I1": 6828.93,
+        "B3_MPC_I2": 10428.76,
+        "MIP-Rolling": 5124.2
+      }
+    },
+    {
+      "instance": "n8_seed2200",
+      "seed": 2200,
+      "n_trips": 8,
+      "floor_set": [
+        1,
+        3,
+        4,
+        5,
+        6
+      ],
+      "trips": [
+        {
+          "arrival_s": 0.98,
+          "origin": 3,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 5.74,
+          "origin": 4,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 6.03,
+          "origin": 5,
+          "dest": 3,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 10.98,
+          "origin": 4,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 11.43,
+          "origin": 5,
+          "dest": 3,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 14.54,
+          "origin": 4,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 16.63,
+          "origin": 3,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 34.08,
+          "origin": 3,
+          "dest": 6,
+          "core": "middle"
+        }
+      ],
+      "offline_ideal": {
+        "label": "IDEAL OFFLINE OMNISCIENT REFERENCE ONLY — non-causal (knows full future arrival times & destinations); NOT a fair online baseline",
+        "non_causal": true,
+        "fair_online_baseline": false,
+        "exhaustive": true,
+        "n_trips": 8,
+        "n_assignment_evaluations": 256,
+        "n_route_evaluations": 109601,
+        "solve_time_s": 1.1239,
+        "total_wait_s": 43.605,
+        "mean_wait_s": 5.4506,
+        "max_wait_s": 20.575,
+        "assignment": {
+          "car_1": [
+            0,
+            1,
+            3,
+            6
+          ],
+          "car_2": [
+            2,
+            4,
+            5,
+            7
+          ]
+        },
+        "car_orders": {
+          "car_1": [
+            1,
+            0,
+            3,
+            6
+          ],
+          "car_2": [
+            2,
+            4,
+            5,
+            7
+          ]
+        },
+        "wait_by_trip": {
+          "0": 20.575,
+          "1": 5.24,
+          "2": 5.4,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 7.465,
+          "6": 4.925,
+          "7": 0.0
+        },
+        "start_floors": [
+          1,
+          1
+        ]
+      },
+      "naive_release_lower_bound_mean_wait_s": 1.3406,
+      "online": {
+        "B1_ETA_I0": {
+          "mean_wait_s": 12.94,
+          "max_wait_s": 29.55,
+          "completion_rate": 1.0,
+          "total_stops": 9
+        },
+        "B1_ETA_I1": {
+          "mean_wait_s": 12.94,
+          "max_wait_s": 29.55,
+          "completion_rate": 1.0,
+          "total_stops": 9
+        },
+        "B3_MPC_I2": {
+          "mean_wait_s": 17.06,
+          "max_wait_s": 36.82,
+          "completion_rate": 1.0,
+          "total_stops": 6
+        },
+        "MIP-Rolling": {
+          "mean_wait_s": 17.06,
+          "max_wait_s": 36.82,
+          "completion_rate": 1.0,
+          "total_stops": 6,
+          "scip": {
+            "total_solves": 13,
+            "optimal_count": 13,
+            "timelimit_count": 0,
+            "relaxation_count": 0,
+            "scip_optimal_rate": 1.0,
+            "scip_mean_solve_ms": 2.151,
+            "scip_p95_solve_ms": 2.4,
+            "scip_max_solve_ms": 2.4,
+            "max_gap": 0.0,
+            "mean_gap": 0.0,
+            "max_w_cap": null
+          }
+        }
+      },
+      "value_of_information_s": {
+        "B1_ETA_I0": 7.489,
+        "B1_ETA_I1": 7.489,
+        "B3_MPC_I2": 11.609,
+        "MIP-Rolling": 11.609
+      },
+      "relative_gap_pct": {
+        "B1_ETA_I0": 137.41,
+        "B1_ETA_I1": 137.41,
+        "B3_MPC_I2": 212.99,
+        "MIP-Rolling": 212.99
+      }
+    },
+    {
+      "instance": "n8_seed2201",
+      "seed": 2201,
+      "n_trips": 8,
+      "floor_set": [
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      "trips": [
+        {
+          "arrival_s": 6.75,
+          "origin": 6,
+          "dest": 2,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 15.4,
+          "origin": 4,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 19.83,
+          "origin": 5,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 25.46,
+          "origin": 5,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 43.23,
+          "origin": 6,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 48.97,
+          "origin": 5,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 53.8,
+          "origin": 5,
+          "dest": 1,
+          "core": "middle"
+        },
+        {
+          "arrival_s": 59.83,
+          "origin": 4,
+          "dest": 1,
+          "core": "middle"
+        }
+      ],
+      "offline_ideal": {
+        "label": "IDEAL OFFLINE OMNISCIENT REFERENCE ONLY — non-causal (knows full future arrival times & destinations); NOT a fair online baseline",
+        "non_causal": true,
+        "fair_online_baseline": false,
+        "exhaustive": true,
+        "n_trips": 8,
+        "n_assignment_evaluations": 256,
+        "n_route_evaluations": 109601,
+        "solve_time_s": 1.1591,
+        "total_wait_s": 10.46,
+        "mean_wait_s": 1.3075,
+        "max_wait_s": 5.63,
+        "assignment": {
+          "car_1": [
+            1,
+            4,
+            6
+          ],
+          "car_2": [
+            0,
+            2,
+            3,
+            5,
+            7
+          ]
+        },
+        "car_orders": {
+          "car_1": [
+            1,
+            4,
+            6
+          ],
+          "car_2": [
+            0,
+            2,
+            3,
+            5,
+            7
+          ]
+        },
+        "wait_by_trip": {
+          "0": 4.825,
+          "1": 0.0,
+          "2": 5.63,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 0.0,
+          "6": 0.005,
+          "7": 0.0
+        },
+        "start_floors": [
+          1,
+          1
+        ]
+      },
+      "naive_release_lower_bound_mean_wait_s": 0.6031,
+      "online": {
+        "B1_ETA_I0": {
+          "mean_wait_s": 7.19,
+          "max_wait_s": 24.08,
+          "completion_rate": 1.0,
+          "total_stops": 9
+        },
+        "B1_ETA_I1": {
+          "mean_wait_s": 7.19,
+          "max_wait_s": 24.08,
+          "completion_rate": 1.0,
+          "total_stops": 9
+        },
+        "B3_MPC_I2": {
+          "mean_wait_s": 27.32,
+          "max_wait_s": 55.87,
+          "completion_rate": 1.0,
+          "total_stops": 8
+        },
+        "MIP-Rolling": {
+          "mean_wait_s": 13.4,
+          "max_wait_s": 21.9,
+          "completion_rate": 1.0,
+          "total_stops": 11,
+          "scip": {
+            "total_solves": 15,
+            "optimal_count": 15,
+            "timelimit_count": 0,
+            "relaxation_count": 0,
+            "scip_optimal_rate": 1.0,
+            "scip_mean_solve_ms": 1.96,
+            "scip_p95_solve_ms": 2.327,
+            "scip_max_solve_ms": 2.39,
+            "max_gap": 0.0,
+            "mean_gap": 0.0,
+            "max_w_cap": null
+          }
+        }
+      },
+      "value_of_information_s": {
+        "B1_ETA_I0": 5.883,
+        "B1_ETA_I1": 5.883,
+        "B3_MPC_I2": 26.012,
+        "MIP-Rolling": 12.093
+      },
+      "relative_gap_pct": {
+        "B1_ETA_I0": 449.9,
+        "B1_ETA_I1": 449.9,
+        "B3_MPC_I2": 1989.48,
+        "MIP-Rolling": 924.86
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+: boolean
+is
+  ages : object;
+  mip : object;
+  b1 : object;
+  ai : integer;
+  mi : integer;
+  matched : integer;
+do
+  b1 := str_to_obj(".Models.CampusLift.StrategyLibrary.Strat_B1_ETA_I0");
+  b1.execute;
+  ages := str_to_obj(".Models.CampusLift.GroupController.CLCallAges");
+  mip := str_to_obj(".Models.CampusLift.GroupController.CLMipAssign");
+  if mip.yDim = 0 then
+    return true;
+  end;
+  for ai := 1 to ages.yDim loop
+    matched := 0;
+    for mi := 1 to mip.yDim loop
+      if mip[2, mi] = ages[2, ai] and mip[3, mi] = ages[3, ai] then
+        ages[5, ai] := mip[1, mi] + 1;
+        matched := 1;
+        exitloop;
+      end;
+    next;
+  next;
+  return true;
+end;

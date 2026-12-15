@@ -1,0 +1,172 @@
+: boolean
+is
+  cars : object;
+  wt : object;
+  ages : object;
+  par : object;
+  ec : object;
+  i : integer;
+  j : integer;
+  ci : integer;
+  core : string;
+  tf : integer;
+  td : integer;
+  cf : integer;
+  cd : integer;
+  cap : integer;
+  bestCi : integer;
+  bestCost : real;
+  cost : real;
+  extF : integer;
+  tNow : real;
+  callAge : real;
+  pen : real;
+  peakMode : integer;
+  nMidEn : integer;
+  pickAi : integer;
+  maxAge : real;
+  nTotal : integer;
+do
+  ec := str_to_obj(".Models.CampusLift.EventController");
+  tNow := ec.SimTime;
+  par := str_to_obj(".Models.CampusLift.GroupController.CLParams");
+  cars := str_to_obj(".Models.CampusLift.GroupController.CLCars");
+  wt := str_to_obj(".Models.CampusLift.GroupController.CLWaiting");
+  ages := str_to_obj(".Models.CampusLift.GroupController.CLCallAges");
+  cap := par[2, 1];
+
+  peakMode := 0;
+  if par[7, 1] = "morning_peak" and tNow < par[6, 1] then
+    peakMode := -1;
+  elseif par[7, 1] = "evening_peak" and tNow < par[6, 1] then
+    peakMode := 1;
+  end;
+
+  nMidEn := 0;
+  if cars[11, 2] = 1 then nMidEn := nMidEn + 1; end;
+  if cars[11, 3] = 1 then nMidEn := nMidEn + 1; end;
+
+  nTotal := ages.yDim;
+  for i := 1 to nTotal loop
+    ages[5, i] := 0;
+  next;
+
+  for j := 1 to nTotal loop
+    pickAi := 0;
+    maxAge := -1.0;
+    for i := 1 to nTotal loop
+      if ages[5, i] = 0 then
+        callAge := tNow - ages[4, i];
+        if callAge > maxAge then
+          maxAge := callAge;
+          pickAi := i;
+        end;
+      end;
+    next;
+    if pickAi = 0 then exitloop; end;
+
+    core := ages[1, pickAi];
+    tf := ages[2, pickAi];
+    td := ages[3, pickAi];
+    callAge := tNow - ages[4, pickAi];
+    bestCi := 0;
+    bestCost := 1000000000.0;
+
+    for ci := 1 to 3 loop
+      if cars[11, ci] = 1 and cars[2, ci] = core then
+        cf := cars[3, ci];
+        cd := cars[4, ci];
+
+        if cd = 0 then
+          cost := abs(cf - tf);
+        elseif cd = 1 then
+          if td = 1 and tf >= cf then
+            cost := tf - cf;
+          else
+            extF := cf;
+            for i := 1 to wt.yDim loop
+              if wt[7, i] = ci and wt[4, i] > extF then extF := wt[4, i]; end;
+            next;
+            if td = -1 and tf > extF then extF := tf; end;
+            cost := (extF - cf) + abs(extF - tf) + 2.0;
+          end;
+        else
+          if td = -1 and tf <= cf then
+            cost := cf - tf;
+          else
+            extF := cf;
+            for i := 1 to wt.yDim loop
+              if wt[7, i] = ci and wt[4, i] < extF then extF := wt[4, i]; end;
+            next;
+            if td = 1 and tf < extF then extF := tf; end;
+            cost := (cf - extF) + abs(tf - extF) + 2.0;
+          end;
+        end;
+
+        if cars[6, ci] >= cap then
+          cost := cost + 80.0;
+        elseif cars[6, ci] >= cap - 2 then
+          cost := cost + 24.0;
+        elseif cars[6, ci] >= cap - 3 then
+          cost := cost + 10.0;
+        end;
+
+        if peakMode = -1 and core = "middle" and nMidEn >= 2 and td = -1 then
+          pen := 0.0;
+          if tf <= 6 and ci = 2 then pen := 12.0; end;
+          if tf > 6 and ci = 3 then pen := 14.0; end;
+          if pen > 0.0 and callAge > 90.0 then
+            if (callAge - 90.0) * 0.15 > 12.0 then
+              pen := pen - 12.0;
+            else
+              pen := pen - (callAge - 90.0) * 0.15;
+            end;
+            if pen < 0.0 then pen := 0.0; end;
+          end;
+          cost := cost + pen;
+        end;
+
+        extF := 0;
+        for i := 1 to nTotal loop
+          if ages[5, i] = ci then extF := extF + 1; end;
+        next;
+        cost := cost + 1.5 * extF;
+
+        if cost < bestCost then
+          bestCost := cost;
+          bestCi := ci;
+        end;
+      end;
+    next;
+    ages[5, pickAi] := bestCi;
+  next;
+
+  for ci := 1 to 3 loop
+    cars[13, ci] := 0;
+    if cars[11, ci] = 1 and cars[4, ci] = 0 and cars[6, ci] = 0 then
+      extF := 0;
+      for i := 1 to ages.yDim loop
+        if ages[5, i] = ci then extF := 1; exitloop; end;
+      next;
+      if extF = 0 then
+        for i := 1 to wt.yDim loop
+          if wt[7, i] = ci then extF := 1; exitloop; end;
+        next;
+      end;
+      if extF = 0 then
+        if peakMode = -1 then
+          if ci = 1 then
+            cars[13, ci] := 9;
+          elseif nMidEn >= 2 then
+            if ci = 2 then cars[13, ci] := 11; else cars[13, ci] := 6; end;
+          else
+            cars[13, ci] := 9;
+          end;
+        elseif peakMode = 1 then
+          cars[13, ci] := 1;
+        end;
+      end;
+    end;
+  next;
+  return true;
+end;

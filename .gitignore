@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+.DS_Store
+
+# Raw timetable inputs stay local and are never committed
+data/raw/
+
+# Runtime artifacts from Plant Simulation automation
+plant_simulation/runs/
+*.spp.bak
+*.spp.lock

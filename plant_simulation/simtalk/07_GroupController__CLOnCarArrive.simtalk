@@ -1,0 +1,158 @@
+: boolean
+is
+  ci : integer;
+  fl : integer;
+  prevF : integer;
+  tNow : real;
+  ec : object;
+  cars : object;
+  wt : object;
+  ages : object;
+  par : object;
+  v_log : object;
+  disp : object;
+  vis : object;
+  wi : integer;
+  ai : integer;
+  lr : integer;
+  nAl : integer;
+  nBd : integer;
+  cap : integer;
+  dwell : real;
+  trf : real;
+  sDir : integer;
+  hasUp : integer;
+  hasDn : integer;
+  remHere : integer;
+  hasAboveCC : integer;
+do
+  ec := str_to_obj(".Models.CampusLift.EventController");
+  tNow := ec.SimTime;
+  par := str_to_obj(".Models.CampusLift.GroupController.CLParams");
+  if par[5, 1] = "truncate" and tNow > par[6, 1] + 0.000001 then
+    return true;
+  end;
+  cars := str_to_obj(".Models.CampusLift.GroupController.CLCars");
+  wt := str_to_obj(".Models.CampusLift.GroupController.CLWaiting");
+  ages := str_to_obj(".Models.CampusLift.GroupController.CLCallAges");
+  v_log := str_to_obj(".Models.CampusLift.StatisticsCenter.CLLog");
+  disp := str_to_obj(".Models.CampusLift.GroupController.CLDispatch");
+  cap := par[2, 1];
+
+  for ci := 1 to 3 loop
+    if cars[11, ci] = 1 and cars[12, ci] = 1 and cars[5, ci] <= tNow + 0.000001 then
+      prevF := cars[3, ci];
+      fl := cars[7, ci];
+      if cars[6, ci] >= cap and not (fl = prevF) then
+        if fl > prevF then sDir := 1; else sDir := -1; end;
+        for wi := 1 to wt.yDim loop
+          if wt[7, wi] = 0 and wt[5, wi] = cars[2, ci] and wt[6, wi] = sDir then
+            if (fl > prevF and wt[3, wi] > prevF and wt[3, wi] < fl) or (fl < prevF and wt[3, wi] > fl and wt[3, wi] < prevF) then
+              wt[10, wi] := wt[10, wi] + 1;
+            end;
+          end;
+        next;
+      end;
+      cars[10, ci] := cars[10, ci] + abs(fl - prevF);
+      cars[3, ci] := fl;
+      cars[12, ci] := 0;
+      if cars[13, ci] = fl then cars[13, ci] := 0; end;
+
+      nAl := 0; nBd := 0;
+      for wi := 1 to wt.yDim loop
+        if wt[7, wi] = ci and wt[4, wi] = fl then
+          wt[7, wi] := 9;
+          wt[9, wi] := tNow;
+          cars[6, ci] := cars[6, ci] - 1;
+          nAl := nAl + 1;
+          lr := v_log.yDim + 1;
+          v_log[1, lr] := wt[1, wi];
+          v_log[2, lr] := wt[2, wi];
+          v_log[3, lr] := wt[3, wi];
+          v_log[4, lr] := wt[4, wi];
+          v_log[5, lr] := wt[5, wi];
+          v_log[6, lr] := wt[8, wi];
+          v_log[7, lr] := tNow;
+          v_log[8, lr] := wt[8, wi] - wt[2, wi];
+          v_log[9, lr] := wt[10, wi];
+        end;
+      next;
+
+      if cars[6, ci] = 0 then
+        hasUp := 0; hasDn := 0;
+        for wi := 1 to wt.yDim loop
+          if wt[7, wi] = 0 and wt[5, wi] = cars[2, ci] and wt[3, wi] = fl then
+            if wt[6, wi] = 1 then hasUp := 1; else hasDn := 1; end;
+          end;
+        next;
+        if cars[4, ci] = 1 and hasUp = 1 then
+          sDir := 1;
+        elseif cars[4, ci] = -1 and hasDn = 1 then
+          sDir := -1;
+        elseif hasDn = 1 and hasUp = 0 then
+          sDir := -1;
+        elseif hasUp = 1 and hasDn = 0 then
+          sDir := 1;
+        elseif hasDn = 1 then
+          sDir := -1;
+        elseif hasUp = 1 then
+          sDir := 1;
+        else
+          sDir := 0;
+        end;
+      else
+        hasAboveCC := 0;
+        for wi := 1 to wt.yDim loop
+          if wt[7, wi] = ci and wt[4, wi] > fl then
+            hasAboveCC := 1; exitloop;
+          end;
+        next;
+        if hasAboveCC = 1 then sDir := 1; else sDir := -1; end;
+      end;
+      cars[4, ci] := sDir;
+
+      if not (sDir = 0) then
+        remHere := 0;
+        for wi := 1 to wt.yDim loop
+          if wt[7, wi] = 0 and wt[5, wi] = cars[2, ci] and wt[3, wi] = fl and wt[6, wi] = sDir then
+            if cars[6, ci] < cap then
+              wt[7, wi] := ci;
+              wt[8, wi] := tNow;
+              cars[6, ci] := cars[6, ci] + 1;
+              nBd := nBd + 1;
+            else
+              wt[10, wi] := wt[10, wi] + 1;
+              remHere := remHere + 1;
+            end;
+          end;
+        next;
+        if remHere = 0 then
+          ai := ages.yDim;
+          while ai >= 1 loop
+            if ages[1, ai] = cars[2, ci] and ages[2, ai] = fl and ages[3, ai] = sDir then
+              ages.cutRow(ai);
+            end;
+            ai := ai - 1;
+          end;
+        end;
+      end;
+
+      if nAl > 0 or nBd > 0 then
+        cars[9, ci] := cars[9, ci] + 1;
+        trf := nAl * 0.8 + nBd * 1.0;
+        if trf < 2.0 then trf := 2.0; end;
+        dwell := 2.0 + trf + 2.5;
+      else
+        dwell := 0.0;
+      end;
+      cars[5, ci] := tNow + dwell;
+      disp.methCall(dwell);
+    end;
+  next;
+
+  if par[8, 1] = 1 then
+    vis := str_to_obj(".Models.CampusLift.VisualizationCenter.CLUpdate3D");
+    vis.execute;
+  end;
+  return true;
+end;

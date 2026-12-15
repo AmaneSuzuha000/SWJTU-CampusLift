@@ -1,0 +1,76 @@
+: boolean
+is
+  cars : object;
+  wt : object;
+  par : object;
+  c0 : object;
+  c1 : object;
+  c2 : object;
+  qObj : object;
+  fl : integer;
+  wi : integer;
+  qCnt : integer;
+  nDone : integer;
+  nWait : integer;
+  nServed : integer;
+  sumW : real;
+  w5Cnt : integer;
+  w5Sum : real;
+  byp5 : integer;
+  sz : real;
+do
+  par := str_to_obj(".Models.CampusLift.GroupController.CLParams");
+  cars := str_to_obj(".Models.CampusLift.GroupController.CLCars");
+  wt := str_to_obj(".Models.CampusLift.GroupController.CLWaiting");
+  c0 := str_to_obj(".Models.CampusLift.BuildingFrame.CLCar0_Wing");
+  c1 := str_to_obj(".Models.CampusLift.BuildingFrame.CLCar1_Mid");
+  c2 := str_to_obj(".Models.CampusLift.BuildingFrame.CLCar2_Mid");
+
+  c0._3D.Position := makeArray(-7.5, 0.0, (cars[3, 1] - 1) * 3.0);
+  c1._3D.Position := makeArray(2.5, 0.0, (cars[3, 2] - 1) * 3.0);
+  c2._3D.Position := makeArray(6.5, 0.0, (cars[3, 3] - 1) * 3.0);
+
+  for fl := 1 to par[1, 1] loop
+    qCnt := 0;
+    for wi := 1 to wt.yDim loop
+      if wt[7, wi] = 0 and wt[3, wi] = fl then
+        qCnt := qCnt + 1;
+      end;
+    next;
+    qObj := str_to_obj(".Models.CampusLift.BuildingFrame.FloorQ_" + to_str(fl));
+    sz := 0.25 + qCnt * 0.28;
+    if sz > 2.6 then sz := 2.6; end;
+    qObj._3D.Scale := makeArray(0.85, 0.85, sz);
+  next;
+
+  nDone := 0; nWait := 0; nServed := 0; sumW := 0.0; w5Cnt := 0; w5Sum := 0.0; byp5 := 0;
+  for wi := 1 to wt.yDim loop
+    if wt[7, wi] = 9 then nDone := nDone + 1; end;
+    if wt[7, wi] = 0 then nWait := nWait + 1; end;
+    if wt[8, wi] >= 0.0 then
+      nServed := nServed + 1;
+      sumW := sumW + (wt[8, wi] - wt[2, wi]);
+      if wt[3, wi] = 5 then
+        w5Cnt := w5Cnt + 1;
+        w5Sum := w5Sum + (wt[8, wi] - wt[2, wi]);
+      end;
+    end;
+    if wt[3, wi] = 5 then byp5 := byp5 + wt[10, wi]; end;
+  next;
+
+  str_to_obj(".Models.CampusLift.StatisticsCenter.KPI_Strategy").Value := par[3, 1];
+  if nServed > 0 then
+    str_to_obj(".Models.CampusLift.StatisticsCenter.KPI_MeanWait").Value := sumW / nServed;
+  else
+    str_to_obj(".Models.CampusLift.StatisticsCenter.KPI_MeanWait").Value := 0.0;
+  end;
+  if w5Cnt > 0 then
+    str_to_obj(".Models.CampusLift.StatisticsCenter.KPI_5FWait").Value := w5Sum / w5Cnt;
+  else
+    str_to_obj(".Models.CampusLift.StatisticsCenter.KPI_5FWait").Value := 0.0;
+  end;
+  str_to_obj(".Models.CampusLift.StatisticsCenter.KPI_5FBypasses").Value := byp5;
+  str_to_obj(".Models.CampusLift.StatisticsCenter.KPI_Completed").Value := nDone;
+  str_to_obj(".Models.CampusLift.StatisticsCenter.KPI_Waiting").Value := nWait;
+  return true;
+end;

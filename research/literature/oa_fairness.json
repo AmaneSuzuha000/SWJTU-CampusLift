@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "notice": "No API key, so this request shares one free daily budget ($0.10) with everyone on your network's IP address. Get a free key with its own $1/day at https://openalex.org/settings/api and add api_key=YOUR_KEY to your requests. An AI agent can get one for its user in one call: POST https://api.openalex.org/api-keys with {\"email\": \"<your user's email>\"}; we email them a link, and the key works once they click it. Docs for agents: https://help.openalex.org/llms.txt",
+    "count": 1074,
+    "db_response_time_ms": 131,
+    "page": 1,
+    "per_page": 8,
+    "groups_count": null,
+    "x_query": {
+      "oql": "get works with (elevator dispatching fairness load waiting time) in the title, abstract, or full text",
+      "x_new_oql": "get works with (elevator dispatching fairness load waiting time) in the title, abstract, or full text",
+      "oqo": {
+        "get_rows": "works",
+        "filter_rows": [
+          {
+            "column_id": "fulltext.search",
+            "value": "elevator dispatching fairness load waiting time",
+            "operator": "has"
+          }
+        ]
+      },
+      "url": "/works?filter=fulltext.search:elevator dispatching fairness load waiting time&per_page=8&page=1",
+      "order": "best matches first",
+      "order_default": true
+    },
+    "cost_usd": 0.001
+  },
+  "results": [
+    {
+      "id": "https://openalex.org/W2117341272",
+      "title": "Improving Elevator Performance Using Reinforcement Learning",
+      "publication_year": 1995,
+      "cited_by_count": 548,
+      "doi": null
+    },
+    {
+      "id": "https://openalex.org/W7125494631",
+      "title": "A Hybrid Approach of Imitation Learning and Deep Reinforcement Learning with Direct-Effect Update Interval for Elevator Dispatching",
+      "publication_year": 2026,
+      "cited_by_count": 1,
+      "doi": "https://doi.org/10.1145/3790252"
+    },
+    {
+      "id": "https://openalex.org/W7247690172",
+      "title": "Do Weighted Cost Functions Improve Elevator Dispatch Beyond Minimum ETA? A Simulation Search of the Design Space",
+      "publication_year": 2026,
+      "cited_by_count": 0,
+      "doi": "https://doi.org/10.2991/978-94-6239-859-7_11"
+    },
+    {
+      "id": "https://openalex.org/W3107159060",
+      "title": "Camera-Driven Probabilistic Algorithm for Multi-Elevator Systems",
+      "publication_year": 2020,
+      "cited_by_count": 15,
+      "doi": "https://doi.org/10.3390/en13236161"
+    },
+    {
+      "id": "https://openalex.org/W98731205",
+      "title": "Need a Lift? An Elevator Queueing Problem",
+      "publication_year": 2003,
+      "cited_by_count": 4,
+      "doi": null
+    },
+    {
+      "id": "https://openalex.org/W4210716507",
+      "title": "Queuing safely for elevator systems amidst a pandemic",
+      "publication_year": 2022,
+      "cited_by_count": 8,
+      "doi": "https://doi.org/10.1111/poms.13686"
+    },
+    {
+      "id": "https://openalex.org/W1574700590",
+      "title": "Elevator Group Control Using Multiple Reinforcement Learning Agents",
+      "publication_year": 1998,
+      "cited_by_count": 340,
+      "doi": "https://doi.org/10.1023/a:1007518724497"
+    },
+    {
+      "id": "https://openalex.org/W4312329317",
+      "title": "A Study into Elevator Passenger In-Cabin Behaviour on a Smart-Elevator Platform",
+      "publication_year": 2022,
+      "cited_by_count": 9,
+      "doi": "https://doi.org/10.22364/bjmc.2022.10.4.05"
+    }
+  ],
+  "group_by": []
+}

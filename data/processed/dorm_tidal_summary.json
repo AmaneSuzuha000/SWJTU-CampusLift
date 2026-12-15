@@ -1,0 +1,65 @@
+{
+  "provenance": {
+    "timetable": "PUB (yhxt.swjtu.edu.cn, 2026-2027-1, 犀浦本科生)",
+    "bell_schedule": "PUB (jwc.swjtu.edu.cn/web/date.html)",
+    "walk_times_canteen": "PUB (OSM 路网 北区宿舍群→各食堂)",
+    "walk_times_academic": "PUB (OSM 路网 北区宿舍群→教学楼群/图书馆)",
+    "counts_note": "PROXY 人·课上界（仅用于相对波次权重）"
+  },
+  "n_rows": 3866,
+  "week": 6,
+  "morning_departure": {
+    "period_1_0800_enrolled": 32474,
+    "period_3_0950_enrolled": 66735,
+    "p1_vs_p1p3_share": 0.3273
+  },
+  "lunch_return_waves": {
+    "period_4_1125_enrolled": 27309,
+    "period_5_1215_enrolled": 43510,
+    "p4_share": 0.3856,
+    "p5_share": 0.6144
+  },
+  "afternoon_departure": {
+    "period_6_1400_enrolled": 58857,
+    "w_afternoon_class_EST": 0.7493
+  },
+  "evening_waves": {
+    "period_9_1725_end_enrolled": 2432,
+    "period_10_1815_end_enrolled": 36078,
+    "p9_share": 0.0632,
+    "p10_share": 0.9368,
+    "period_11_1930_start_enrolled": 12828,
+    "p11_vs_p1_ratio": 0.395
+  },
+  "dorm_to_academic_walk_times": {
+    "origin_cluster": "北区宿舍群(天佑15/17+鸿哲8-10)",
+    "dest_kind": "academic (教学楼群/图书馆/实验楼)",
+    "n_nodes": 6,
+    "mean_walk_min_PUB": 10.76,
+    "min_walk_min_PUB": 6.53,
+    "max_walk_min_PUB": 17.04,
+    "by_dest_min": {
+      "TEACH-CORE(1-4号教学楼群聚合)": 17.04,
+      "土木工程实验教学中心": 8.91,
+      "环境科学与工程实验教学中心": 8.7,
+      "电气馆": 14.21,
+      "西南交大犀浦8号教学楼": 6.53,
+      "西南交通大学犀浦校区图书馆": 9.15
+    }
+  },
+  "dorm_walk_times": {
+    "origin_cluster": "北区宿舍群(天佑15/17+鸿哲8-10)",
+    "mean_walk_min_PUB": 12.77,
+    "min_walk_min_PUB": 5.15,
+    "max_walk_min_PUB": 19.3,
+    "by_dest_min": {
+      "一食堂（黍园）": 17.72,
+      "二食堂（梁园）": 15.55,
+      "三食堂（粟园）": 13.75,
+      "五食堂": 5.16,
+      "四食堂（馨园）": 5.15,
+      "六食堂(2026新建近似位置)": 19.3
+    },
+    "note": "canteen walk times"
+  }
+}

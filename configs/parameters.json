@@ -1,0 +1,65 @@
+{
+  "project": "SWJTU-CampusLift",
+  "prototype_building": {
+    "name": "西南交通大学犀浦校区鸿哲斋 2/3 栋（单栋基准）",
+    "n_floors": 12,
+    "ground_floor": 1,
+    "cores": {
+      "wing": { "n_cars": 1, "resident_share_EST": 0.333 },
+      "middle": { "n_cars": 2, "resident_share_EST": 0.667 }
+    },
+    "corridor_connected": true,
+    "corridor_walk_s_EST": 35.0,
+    "observed_dispatch_family": "single_car_nearest_eta (B1_ETA)",
+    "tag": "OBS + EST"
+  },
+  "elevator_kinematics": {
+    "effective_capacity_pax": 9,
+    "capacity_sensitivity_grid": [8, 9, 10, 12],
+    "floor_height_m_EST": 3.0,
+    "cruise_speed_mps_EST": 1.6,
+    "accel_decel_penalty_s_EST": 2.2,
+    "door_open_s_EST": 2.0,
+    "door_close_s_EST": 2.5,
+    "board_s_per_pax_EST": 1.0,
+    "alight_s_per_pax_EST": 0.8,
+    "min_dwell_s_EST": 2.0,
+    "tag": "EST (工程估算)"
+  },
+  "demand_priors": {
+    "timetable_source": "data/processed/dorm_tidal_summary.json (aggregated timetable summary)",
+    "timetable_week": 6,
+    "timetable_tag": "PUB + PROXY",
+    "building_total_residents_EST": 720,
+    "morning_peak": {
+      "window": ["07:20", "08:15"],
+      "duration_min": 55,
+      "down_departure_rate_EST": 0.65,
+      "interfloor_rate_EST": 0.03,
+      "up_return_rate_EST": 0.04,
+      "tag": "SYN + PUB"
+    },
+    "lunch_peak": {
+      "window": ["11:20", "14:15"],
+      "duration_min": 175,
+      "p4_1125_share_PROXY": 0.3857,
+      "p5_1215_share_PROXY": 0.6143,
+      "walk_delay_mean_min_PUB": 8.0,
+      "walk_delay_std_min_EST": 2.5,
+      "afternoon_departure_rate_EST": 0.7493,
+      "tag": "PUB/PROXY + EST"
+    },
+    "floor_population_weights": "uniform_2_to_12"
+  },
+  "information_tiers": {
+    "I0": "hall_calls + car_pos + car_dir + car_calls",
+    "I1": "I0 + car_load_pax",
+    "I2": "I1 + timetable_surge_forecast_5min"
+  },
+  "simulation": {
+    "default_seeds": [1000, 1019],
+    "fairness_low_mid_floors": [2, 3, 4, 5, 6],
+    "fairness_high_floors": [7, 8, 9, 10, 11, 12],
+    "focal_floor": 5
+  }
+}

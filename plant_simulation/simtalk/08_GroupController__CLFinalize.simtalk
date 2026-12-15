@@ -1,0 +1,119 @@
+: boolean
+is
+  wt : object;
+  cars : object;
+  par : object;
+  fs : object;
+  rs : object;
+  v_vis : object;
+  wi : integer;
+  fl : integer;
+  nArr : integer;
+  nDone : integer;
+  nOnb : integer;
+  nWait : integer;
+  nServed : integer;
+  sumWait : real;
+  flCnt : integer;
+  flSum : real;
+  flByp : integer;
+  flMean : real;
+  worstFl : real;
+  w5f : real;
+  byp5f : integer;
+  totStops : integer;
+  totFloors : integer;
+  consOk : integer;
+  ci : integer;
+do
+  par := str_to_obj(".Models.CampusLift.GroupController.CLParams");
+  wt := str_to_obj(".Models.CampusLift.GroupController.CLWaiting");
+  cars := str_to_obj(".Models.CampusLift.GroupController.CLCars");
+  fs := str_to_obj(".Models.CampusLift.StatisticsCenter.CLFloorStats");
+  rs := str_to_obj(".Models.CampusLift.StatisticsCenter.CLRunSummary");
+
+  nArr := wt.yDim;
+  nDone := 0; nOnb := 0; nWait := 0; nServed := 0; sumWait := 0.0;
+  for wi := 1 to nArr loop
+    if wt[7, wi] = 9 then
+      nDone := nDone + 1;
+    elseif wt[7, wi] = 0 then
+      nWait := nWait + 1;
+    else
+      nOnb := nOnb + 1;
+    end;
+    if wt[8, wi] >= 0.0 then
+      nServed := nServed + 1;
+      sumWait := sumWait + (wt[8, wi] - wt[2, wi]);
+    end;
+  next;
+
+  while fs.yDim > 0 loop fs.cutRow(fs.yDim); end;
+  fs.ColumnIndex := true;
+  fs[1, 0] := "Floor"; fs.setDataType(1, "integer");
+  fs[2, 0] := "PaxCount"; fs.setDataType(2, "integer");
+  fs[3, 0] := "MeanWaitS"; fs.setDataType(3, "real");
+  fs[4, 0] := "Bypasses"; fs.setDataType(4, "integer");
+
+  worstFl := 0.0; w5f := 0.0; byp5f := 0;
+  for fl := 1 to par[1, 1] loop
+    flCnt := 0; flSum := 0.0; flByp := 0;
+    for wi := 1 to nArr loop
+      if wt[3, wi] = fl then
+        flByp := flByp + wt[10, wi];
+        if wt[8, wi] >= 0.0 then
+          flCnt := flCnt + 1;
+          flSum := flSum + (wt[8, wi] - wt[2, wi]);
+        end;
+      end;
+    next;
+    if flCnt > 0 then flMean := flSum / flCnt; else flMean := 0.0; end;
+    fs[1, fl] := fl;
+    fs[2, fl] := flCnt;
+    fs[3, fl] := flMean;
+    fs[4, fl] := flByp;
+    if fl >= 2 and flMean > worstFl then worstFl := flMean; end;
+    if fl = 5 then w5f := flMean; byp5f := flByp; end;
+  next;
+
+  totStops := 0; totFloors := 0;
+  for ci := 1 to 3 loop
+    totStops := totStops + cars[9, ci];
+    totFloors := totFloors + cars[10, ci];
+  next;
+  if nArr = nDone + nOnb + nWait then consOk := 1; else consOk := 0; end;
+
+  while rs.yDim > 0 loop rs.cutRow(rs.yDim); end;
+  rs.ColumnIndex := true;
+  rs[1, 0] := "Metric"; rs.setDataType(1, "string");
+  rs[2, 0] := "Value"; rs.setDataType(2, "real");
+  rs[1, 1] := "n_arrived"; rs[2, 1] := nArr;
+  rs[1, 2] := "n_completed"; rs[2, 2] := nDone;
+  rs[1, 3] := "n_onboard"; rs[2, 3] := nOnb;
+  rs[1, 4] := "n_waiting"; rs[2, 4] := nWait;
+  rs[1, 5] := "conservation_ok"; rs[2, 5] := consOk;
+  if nServed > 0 then
+    rs[1, 6] := "mean_wait_s"; rs[2, 6] := sumWait / nServed;
+  else
+    rs[1, 6] := "mean_wait_s"; rs[2, 6] := 0.0;
+  end;
+  rs[1, 7] := "mean_wait_5f_s"; rs[2, 7] := w5f;
+  rs[1, 8] := "bypasses_5f"; rs[2, 8] := byp5f;
+  rs[1, 9] := "worst_floor_wait_s"; rs[2, 9] := worstFl;
+  rs[1, 10] := "total_stops"; rs[2, 10] := totStops;
+  rs[1, 11] := "total_floors_traveled"; rs[2, 11] := totFloors;
+
+  str_to_obj(".Models.CampusLift.StatisticsCenter.KPI_Strategy").Value := par[3, 1];
+  str_to_obj(".Models.CampusLift.StatisticsCenter.KPI_MeanWait").Value := rs[2, 6];
+  str_to_obj(".Models.CampusLift.StatisticsCenter.KPI_5FWait").Value := w5f;
+  str_to_obj(".Models.CampusLift.StatisticsCenter.KPI_5FBypasses").Value := byp5f;
+  str_to_obj(".Models.CampusLift.StatisticsCenter.KPI_WorstFloor").Value := worstFl;
+  str_to_obj(".Models.CampusLift.StatisticsCenter.KPI_Completed").Value := nDone;
+  str_to_obj(".Models.CampusLift.StatisticsCenter.KPI_Waiting").Value := nWait;
+
+  if par[8, 1] = 1 then
+    v_vis := str_to_obj(".Models.CampusLift.VisualizationCenter.CLUpdate3D");
+    v_vis.execute;
+  end;
+  return true;
+end;

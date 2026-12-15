@@ -1,0 +1,167 @@
+: boolean
+is
+  cars : object;
+  wt : object;
+  ages : object;
+  par : object;
+  carArr : object;
+  strat : object;
+  ci : integer;
+  i : integer;
+  tNow : real;
+  curF : integer;
+  curD : integer;
+  loadP : integer;
+  cap : integer;
+  nxtF : integer;
+  ccAbove : integer;
+  ccBelow : integer;
+  ccHere : integer;
+  ccNear : integer;
+  ccNearDist : integer;
+  upAbove : integer;
+  dnAbove : integer;
+  dnBelow : integer;
+  upBelow : integer;
+  hereDn : integer;
+  hereUp : integer;
+  f : integer;
+  d : integer;
+  dt : real;
+do
+  tNow := str_to_obj(".Models.CampusLift.EventController").SimTime;
+  par := str_to_obj(".Models.CampusLift.GroupController.CLParams");
+  if par[5, 1] = "truncate" and tNow > par[6, 1] + 0.000001 then
+    return true;
+  end;
+  cars := str_to_obj(".Models.CampusLift.GroupController.CLCars");
+  wt := str_to_obj(".Models.CampusLift.GroupController.CLWaiting");
+  ages := str_to_obj(".Models.CampusLift.GroupController.CLCallAges");
+  carArr := str_to_obj(".Models.CampusLift.GroupController.CLOnCarArrive");
+  cap := par[2, 1];
+
+  if par[3, 1] = "B3_MPC_I2" then
+    strat := str_to_obj(".Models.CampusLift.StrategyLibrary.Strat_B3_MPC_I2");
+  elseif par[3, 1] = "MIP_EXTERNAL" then
+    strat := str_to_obj(".Models.CampusLift.StrategyLibrary.Strat_MIP_External");
+  else
+    strat := str_to_obj(".Models.CampusLift.StrategyLibrary.Strat_B1_ETA_I0");
+  end;
+  strat.execute;
+
+  for ci := 1 to 3 loop
+    if cars[11, ci] = 1 and cars[12, ci] = 0 and cars[5, ci] <= tNow + 0.000001 then
+      curF := cars[3, ci];
+      curD := cars[4, ci];
+      loadP := cars[6, ci];
+
+      ccAbove := 999; ccBelow := -1; ccHere := 0; ccNear := -1; ccNearDist := 999;
+      for i := 1 to wt.yDim loop
+        if wt[7, i] = ci then
+          f := wt[4, i];
+          if f = curF then ccHere := 1; end;
+          if f > curF and f < ccAbove then ccAbove := f; end;
+          if f < curF and f > ccBelow then ccBelow := f; end;
+          d := abs(f - curF);
+          if d < ccNearDist or (d = ccNearDist and (ccNear < 0 or f < ccNear)) then
+            ccNearDist := d; ccNear := f;
+          end;
+        end;
+      next;
+
+      upAbove := 999; dnAbove := -1; dnBelow := -1; upBelow := 999;
+      hereDn := 0; hereUp := 0;
+      if loadP < cap then
+        for i := 1 to ages.yDim loop
+          if ages[5, i] = ci then
+            f := ages[2, i];
+            d := ages[3, i];
+            if f = curF then
+              if d = -1 then hereDn := 1; else hereUp := 1; end;
+            elseif f > curF then
+              if d = 1 and f < upAbove then upAbove := f; end;
+              if d = -1 and f > dnAbove then dnAbove := f; end;
+            else
+              if d = -1 and f > dnBelow then dnBelow := f; end;
+              if d = 1 and f < upBelow then upBelow := f; end;
+            end;
+          end;
+        next;
+      end;
+
+      nxtF := -1;
+      if loadP > 0 then
+        if curD >= 0 and ccAbove < 999 then
+          curD := 1;
+        elseif ccBelow > 0 then
+          curD := -1;
+        elseif ccAbove < 999 then
+          curD := 1;
+        end;
+        if ccHere = 1 then
+          nxtF := curF;
+        elseif curD = 1 and hereUp = 1 then
+          nxtF := curF;
+        elseif curD = -1 and hereDn = 1 then
+          nxtF := curF;
+        elseif curD = 1 then
+          nxtF := ccAbove;
+          if upAbove < nxtF then nxtF := upAbove; end;
+          if nxtF >= 999 then nxtF := ccNear; end;
+        elseif curD = -1 then
+          nxtF := ccBelow;
+          if dnBelow > nxtF then nxtF := dnBelow; end;
+          if nxtF <= 0 then nxtF := ccNear; end;
+        else
+          nxtF := ccNear;
+        end;
+      else
+        if curD = 1 and hereUp = 1 then
+          nxtF := curF; curD := 1;
+        elseif curD = -1 and hereDn = 1 then
+          nxtF := curF; curD := -1;
+        elseif hereDn = 1 then
+          nxtF := curF; curD := -1;
+        elseif hereUp = 1 then
+          nxtF := curF; curD := 1;
+        elseif curD >= 0 and (upAbove < 999 or dnAbove > 0) then
+          curD := 1;
+          if upAbove < 999 then nxtF := upAbove; else nxtF := dnAbove; end;
+        elseif curD <= 0 and (dnBelow > 0 or upBelow < 999) then
+          curD := -1;
+          if dnBelow > 0 then nxtF := dnBelow; else nxtF := upBelow; end;
+        elseif upAbove < 999 or dnAbove > 0 then
+          curD := 1;
+          if upAbove < 999 then nxtF := upAbove; else nxtF := dnAbove; end;
+        elseif dnBelow > 0 or upBelow < 999 then
+          curD := -1;
+          if dnBelow > 0 then nxtF := dnBelow; else nxtF := upBelow; end;
+        else
+          f := cars[13, ci];
+          if f > 0 and not (f = curF) then
+            if f > curF then curD := 1; else curD := -1; end;
+            nxtF := f;
+          else
+            curD := 0;
+            nxtF := -1;
+          end;
+        end;
+      end;
+
+      cars[4, ci] := curD;
+      if nxtF > 0 then
+        d := abs(nxtF - curF);
+        if d = 0 then
+          dt := 0.0;
+        else
+          dt := 2.2 + d * (3.0 / 1.6);
+        end;
+        cars[7, ci] := nxtF;
+        cars[5, ci] := tNow + dt;
+        cars[12, ci] := 1;
+        carArr.methCall(dt);
+      end;
+    end;
+  next;
+  return true;
+end;

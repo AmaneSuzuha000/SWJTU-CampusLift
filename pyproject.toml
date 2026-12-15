@@ -1,0 +1,22 @@
+[project]
+name = "swjtu-campuslift"
+version = "1.0.0"
+description = "Finite-sensing and schedule-predictive elevator group control for SWJTU Xipu dormitories"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "matplotlib>=3.8",
+    "scipy>=1.11",
+    "pyscipopt>=5.0",
+    "gymnasium>=0.29",
+    "torch>=2.2",
+    "pillow>=10.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+live-ps13 = ["pywin32>=306"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

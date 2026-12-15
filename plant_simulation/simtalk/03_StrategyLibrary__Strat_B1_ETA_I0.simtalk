@@ -1,0 +1,78 @@
+: boolean
+is
+  cars : object;
+  wt : object;
+  ages : object;
+  ai : integer;
+  ci : integer;
+  wi : integer;
+  core : string;
+  tf : integer;
+  td : integer;
+  cf : integer;
+  cd : integer;
+  bestCi : integer;
+  bestCost : real;
+  cost : real;
+  extF : integer;
+  ccF : integer;
+do
+  cars := str_to_obj(".Models.CampusLift.GroupController.CLCars");
+  wt := str_to_obj(".Models.CampusLift.GroupController.CLWaiting");
+  ages := str_to_obj(".Models.CampusLift.GroupController.CLCallAges");
+
+  for ci := 1 to 3 loop
+    cars[13, ci] := 0;
+  next;
+
+  for ai := 1 to ages.yDim loop
+    core := ages[1, ai];
+    tf := ages[2, ai];
+    td := ages[3, ai];
+    bestCi := 0;
+    bestCost := 1000000000.0;
+    for ci := 1 to 3 loop
+      if cars[11, ci] = 1 and cars[2, ci] = core then
+        cf := cars[3, ci];
+        cd := cars[4, ci];
+        if cd = 0 then
+          cost := abs(cf - tf);
+        elseif cd = 1 then
+          if td = 1 and tf >= cf then
+            cost := tf - cf;
+          else
+            extF := cf;
+            for wi := 1 to wt.yDim loop
+              if wt[7, wi] = ci then
+                ccF := wt[4, wi];
+                if ccF > extF then extF := ccF; end;
+              end;
+            next;
+            if td = -1 and tf > extF then extF := tf; end;
+            cost := (extF - cf) + abs(extF - tf) + 2.0;
+          end;
+        else
+          if td = -1 and tf <= cf then
+            cost := cf - tf;
+          else
+            extF := cf;
+            for wi := 1 to wt.yDim loop
+              if wt[7, wi] = ci then
+                ccF := wt[4, wi];
+                if ccF < extF then extF := ccF; end;
+              end;
+            next;
+            if td = 1 and tf < extF then extF := tf; end;
+            cost := (cf - extF) + abs(tf - extF) + 2.0;
+          end;
+        end;
+        if cost < bestCost then
+          bestCost := cost;
+          bestCi := ci;
+        end;
+      end;
+    next;
+    ages[5, ai] := bestCi;
+  next;
+  return true;
+end;
